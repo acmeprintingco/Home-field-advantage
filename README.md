@@ -12,6 +12,7 @@ Static site on Vercel with a Supabase database. No build step. New work goes on 
 - `supabase/migrations/` holds the tables, access rules and redemption logic for Supabase.
 - `signin.html` is the sign-in page at `/signin`, and `session.js` is the shared sign-in code for later pages. The sample schools don't use either.
 - `app.html` is every page behind sign-in: `/owner`, `/admin`, `/coach`, `/business` and `/pass`. `app.js` has the shared parts (drawing screens, forms, colors, menu, moving between screens) and `screens/` has one file per role. Which record to open comes from `?id=`; the database's access rules decide who can see or save it.
+- `icons.js` has the icon at the top of each screen: the foam finger, or the sport of the fan's or coach's team, worked out from the team's name. `icon.svg`, `icon.png` and `apple-touch-icon.png` are the browser tab and phone home screen. The front page, sign-in, `app.html` and `demo.html` each hold their own copy of the foam finger, so change all of them together.
 - `app.css` is the new design, shared by every real page. A page sets `--main`, `--dark` and `--acc` to a school's colors.
 - `supabase/tests/run.sh` checks the database rules on a throwaway local Postgres.
 - Payments are not included yet. A school admin issues passes until Stripe is added.

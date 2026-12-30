@@ -40,19 +40,19 @@ async function pickTeam(load) {
 async function credit(load, id) {
   await load(loadAll());
   const t = teams.find(x => x.id === id); if (!t) return go("#");
-  screen({ title: "Did a player send you?", say: "They’ll get the credit for your pass.", step: 2,
+  screen({ team: t.name, title: "Did a player send you?", say: "They’ll get the credit for your pass.", step: 2,
     body: `${rows([row("Back the whole team", t.name, `#details/${id}`), ...players.filter(p => p.team_id === id).map(p => row(`${p.name} #${p.jersey}`, "", `#details/${id}/${p.id}`))])}${link("#", "Back")}` });
 }
 async function details(load, id, player) {
   await load(loadAll());
   const t = teams.find(x => x.id === id), p = players.find(x => x.id === player); if (!t) return go("#");
-  screen({ title: "Your details", say: "Your pass goes to this email. There’s no app to download.", step: 3,
+  screen({ team: t.name, title: "Your details", say: "Your pass goes to this email. There’s no app to download.", step: 3,
     body: `${facts([["Backing", t.name], ["Credit goes to", p ? `${p.name} #${p.jersey}` : "The whole team"], ["Good through", longDay(S.season_ends)]])}
       <form novalidate>${field("nm", "Your name", "Taylor Reed", `maxlength="80" autocomplete="off"`)}${field("em", "Your email", "taylor.reed@example.com", EMAIL)}<p class="small muted">No card is needed in the sample. Buying online isn’t in the real app yet, so for now schools give out passes.</p>${actions(`Buy pass for ${money(S.pass_price_cents)}`, "Back", `#credit/${id}`)}</form>` });
   onSubmit(async () => {
     const name = need("nm", "Enter your name."), email = needEmail("em"), pass = await ask(db.rpc("issue_pass", { p_school: S.id, p_team: id, p_player: p?.id || null, p_name: name, p_email: email }));
     HFA.become(email);
-    screen({ title: `Pass No. ${pass.pass_no} is yours`, say: `Thanks for backing ${esc(t.name)}. It’s good at local businesses through ${longDay(pass.ends)}.`, next: link(`${SAMPLE}/pass`, "See my deals", "next"), body: link(SAMPLE, "Look around as someone else") });
+    screen({ team: t.name, title: `Pass No. ${pass.pass_no} is yours`, say: `Thanks for backing ${esc(t.name)}. It’s good at local businesses through ${longDay(pass.ends)}.`, next: link(`${SAMPLE}/pass`, "See my deals", "next"), body: link(SAMPLE, "Look around as someone else") });
   }, "One moment…");
 }
 

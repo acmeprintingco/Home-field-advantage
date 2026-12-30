@@ -1,7 +1,7 @@
 // A pass holder: pick a deal, show the cashier.
 let P, S, deals = [], used = [];
 const AGAIN = 10 * 60e3; // how long a used deal can be shown again, in case the screen was closed too soon
-const screen = o => show({ colors: S?.colors, brand: S ? full(S) : P.school, ...o });
+const screen = o => show({ colors: S?.colors, brand: S ? full(S) : P.school, team: P.teams?.name, ...o });
 // Dates count in the school's time zone, the same way the database counts them.
 const month = d => new Intl.DateTimeFormat("en-CA", { timeZone: S.time_zone, year: "numeric", month: "2-digit" }).format(new Date(d));
 const lastUse = d => used.find(r => r.deal_id === d.id && !r.undone_at);
