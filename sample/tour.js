@@ -1,14 +1,22 @@
 // The sample's own pages: pick a school, pick who to be, and buying a pass. Everything else is the real app's screens.
 let S, teams = [], totals = {}, players = [];
 
-// A school's logo, or its initial in school colors until it has one. To add one, put the picture in /sample/ and its path in `logo` in data.js.
+// A school's logo in a circle, or its initial in school colors until it has one. To add one, put the picture in /sample/ and its path in `logo` in data.js.
 const logo = s => s.logo ? `<img class="logo" src="${s.logo}" alt="">` : `<span class="logo" style="background:${s.colors.main};color:${s.colors.acc}" aria-hidden="true">${esc(s.mascot[0])}</span>`;
+// A picture with its own background fills the circle and is clipped to it. One with see-through corners sits whole inside.
+async function fitLogo(img) {
+  await img.decode();
+  const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = c.height = 32;
+  g.drawImage(img, 0, 0, 32, 32);
+  if ([[0, 0], [31, 0], [0, 31], [31, 31]].some(([x, y]) => g.getImageData(x, y, 1, 1).data[3] < 128)) img.classList.add("clear");
+}
 
 function schools() {
   document.querySelector(".strip").hidden = true;
   show({ title: "Pick a sample school", say: "See how it works for fans, coaches, businesses and the school.",
     body: `<ul class="rows">${Object.entries(SAMPLES).map(([id, s]) => `<li><a class="row" href="/${id}"><span class="pal">${logo(s)}<span><b>${esc(full(s))}</b><span class="small">${esc(s.town)}</span></span></span>${CHEVRON}</a></li>`).join("")}</ul>
       <p class="small muted">The people, businesses and numbers in the samples are made up.</p>${link("/", "Back to the front page")}` });
+  document.querySelectorAll("img.logo").forEach(i => fitLogo(i).catch(() => {}));
 }
 function people() {
   document.querySelector(".strip").hidden = true;

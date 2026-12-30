@@ -10,6 +10,7 @@ let passed = 0, shot = 0; const ok = (c, what) => { assert(c, what); passed++; c
   const tap = t => page.getByRole("link", { name: t }).or(page.getByRole("button", { name: t })).first().click(), menu = async t => { await tap("Menu"); await page.locator("#menu").getByText(t, { exact: true }).click(); };
   try {
     await page.goto(root + "/"); await tap("Look around a sample school"); await at("Pick a sample school"); ok(true, "the front page leads to the sample schools");
+    await page.waitForLoadState("networkidle"); ok(await page.locator("img.logo").evaluateAll(l => l.every(i => i.naturalWidth > 0)), "every school logo loads");
     await tap(/Tigers/); await at("Who do you want to be?"); ok(true, "a school asks who you want to be");
     await tap(/A fan buying/); await at("Which team"); await tap(/Football/); await at("Did a player"); await tap(/#22/); await at("Your details"); await tap("Buy pass for $25"); await at(/Pass No\. \d+ is yours/); ok(true, "a fan buys a pass in three steps");
     await tap("See my deals"); await at("Pick a deal to use"); await tap(/large pizza/); await at("$5 off"); await tap("Show the cashier"); await page.locator(".live.full #time").waitFor(); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${String(++shot).padStart(2, "0")}.png` });
