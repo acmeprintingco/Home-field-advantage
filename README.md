@@ -4,7 +4,7 @@ A school fundraising app: buy one season pass, use deals at local businesses, an
 
 Static site on Vercel with a Supabase database. No build step. New work goes on `real-version` and reaches `main`, the live site, through a pull request.
 
-- `index.html` is the front page. It works even if sign-in is off or the database is down.
+- `index.html` is the front page. It works even if sign-in is off or the database is down. Its picture, `front-phone.webp`, is an Adobe Stock photo (371359161, free license) with the app's cashier screen placed on the phone; the school and restaurant are made up. If the cashier screen changes, redo the picture.
 - `featured.js` is the featured deals on the front page: the three newest live deals from schools open to fans, one per business, each with up to three teams and a plus for the rest. A deal with no teams picked counts for every team at the school. It only reads what the database already shows anyone. Until a school opens, it shows labelled examples from `sample/data.js`.
 - `demo.html` is the sample schools, at `/demo`, `/tigers` and `/bison`. They run the real app's screens on made-up data, so a change to `screens/`, `app.js` or `app.css` shows up there too. `sample/data.js` has the two schools and their teams (rosters, coaches and schedules, all invented), `sample/db.js` stands in for sign-in and the database, and `sample/tour.js` has the pages only the sample needs. Everything stays in the visitor's browser. When a screen starts using a new table or database action, add it to `sample/db.js`.
 
