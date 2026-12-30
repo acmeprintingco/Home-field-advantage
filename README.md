@@ -17,14 +17,14 @@ The live demo keeps everything in the visitor's browser. This branch adds the da
 
 ### Sign-in by emailed code
 
-A person enters their email, gets a 6-digit code, and sees what that email is linked to. `my_access()` in the database decides that from the staff, business contact and pass lists. Anyone can request a code, and an email that isn't on a list sees nothing.
+A person enters their email, gets a code, and sees what that email is linked to. `my_access()` in the database decides that from the staff, business contact and pass lists. Anyone can request a code, and an email that isn't on a list sees nothing.
 
 Sign-in stays switched off until each step below is done. **Each one changes a live service, so each needs Jared's yes.**
 
 1. Done December 30, 2026. Supabase database: apply `supabase/migrations/20261230175154_sign_in.sql`.
 2. Supabase, Authentication settings. Connect an email service such as Resend first (custom SMTP): free projects created after June 3, 2026 can't edit email templates without one, and Supabase's own sender only reaches members of its team.
    - Keep **Confirm email** on and anonymous sign-ins off.
-   - Set the email code to 6 digits, expiring after 600 seconds.
+   - Set the email code to expire after 600 seconds. Any code length from 6 to 10 digits works.
    - Paste `supabase/templates/code.html` into both the **Confirm sign up** and **Magic link or OTP** templates, with the subject from `supabase/config.jsonc`.
 3. Done December 30, 2026 for Preview on `real-version` only; add Production before going live. Vercel: add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (starts with `sb_publishable_`), for Preview only at first. Vercel only uses new settings on the next build, so push or redeploy after changing them.
 4. Owner: add their login email, in lowercase, to `platform_admins`.

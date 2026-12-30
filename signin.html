@@ -104,7 +104,7 @@ function fail(field, text) {
 
 function viewEmail(email = "") {
   show(`<h1 tabindex="-1">Sign in</h1>
-    <p class="lede">Enter your email and we’ll send you a 6-digit code. There’s no password to remember.</p>
+    <p class="lede">Enter your email and we’ll send you a code. There’s no password to remember.</p>
     <form novalidate>
       <label for="email">Email</label>
       <input id="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-describedby="err" value="${esc(email)}">
@@ -124,7 +124,7 @@ function viewEmail(email = "") {
 function viewCode() {
   const { email } = pending.get();
   show(`<h1 tabindex="-1">Check your email</h1>
-    <p class="lede">We sent a 6-digit code to <strong>${esc(email)}</strong>. It can take a minute, and it may land in spam.</p>
+    <p class="lede">We sent a code to <strong>${esc(email)}</strong>. It can take a minute, and it may land in spam. If you have more than one, use the newest.</p>
     <form novalidate>
       <label for="code">Code</label>
       <input id="code" inputmode="numeric" autocomplete="one-time-code" aria-describedby="err">
@@ -149,7 +149,8 @@ function viewCode() {
   $("other").onclick = () => { pending.clear(); viewEmail(email); };
   onSubmit("code", "Checking…", async v => {
     const code = v.replace(/\D/g, "");
-    if (code.length !== 6) throw { say: "Enter the 6 numbers from the email." };
+    // Supabase can be set to send 6 to 10 digits, so don't insist on one length.
+    if (code.length < 6 || code.length > 10) throw { say: "Enter all the numbers from the email." };
     await HFA.verifyCode(email, code);
     pending.clear();
     await viewHome();

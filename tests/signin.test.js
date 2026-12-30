@@ -26,7 +26,7 @@ async function codeFor(email, seen = 0) {
     if (messages.length <= seen) continue;
     const m = await (await fetch(`${env.MAILPIT_URL}/api/v1/message/${messages[0].ID}`)).json();
     assert(!/href=/.test(m.HTML), "the email has a code and no link");
-    return m.Text.match(/\b\d{6}\b/)[0];
+    return m.Text.match(/\b\d{6,10}\b/)[0];
   }
   throw new Error("no email for " + email);
 }
@@ -62,9 +62,9 @@ async function codeFor(email, seen = 0) {
     ok(await page.getByText("Enter your full email address.").isVisible(), "a bad address is caught");
 
     await ask(page, ` ${at("Coach")} `);
-    await enter(page, "12"); ok(await page.getByText("Enter the 6 numbers").isVisible(), "a short code is caught");
+    await enter(page, "12"); ok(await page.getByText("Enter all the numbers").isVisible(), "a short code is caught");
     const code = await codeFor(at("coach"));
-    await enter(page, code === "000000" ? "111111" : "000000"); await page.getByText("That code didn’t work").waitFor(); ok(true, "a wrong code is refused");
+    await enter(page, code.replace(/./g, d => 9 - d)); await page.getByText("That code didn’t work").waitFor(); ok(true, "a wrong code is refused");
     ok(await page.getByRole("button", { name: /Send a new code in/ }).isDisabled(), "a new code has a wait");
     await page.reload(); await heading(page, "Check your email"); ok(true, "the code step survives a reload");
     await enter(page, code.slice(0, 3) + " " + code.slice(3)); await heading(page, "You’re signed in");
