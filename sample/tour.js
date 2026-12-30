@@ -1,10 +1,13 @@
 // The sample's own pages: pick a school, pick who to be, and buying a pass. Everything else is the real app's screens.
 let S, teams = [], totals = {}, players = [];
 
+// A school's logo, or its initial in school colors until it has one. To add one, put the picture in /sample/ and its path in `logo` in data.js.
+const logo = s => s.logo ? `<img class="logo" src="${s.logo}" alt="">` : `<span class="logo" style="background:${s.colors.main};color:${s.colors.acc}" aria-hidden="true">${esc(s.mascot[0])}</span>`;
+
 function schools() {
   document.querySelector(".strip").hidden = true;
   show({ title: "Pick a sample school", say: "See how it works for fans, coaches, businesses and the school.",
-    body: `<ul class="rows">${Object.entries(SAMPLES).map(([id, s]) => `<li><a class="row" href="/${id}"><span class="pal"><span class="swatch" aria-hidden="true">${["main", "dark", "acc"].map(k => `<i style="background:${s.colors[k]}"></i>`).join("")}</span><span><b>${esc(full(s))}</b><span class="small">${esc(s.town)}</span></span></span>${CHEVRON}</a></li>`).join("")}</ul>
+    body: `<ul class="rows">${Object.entries(SAMPLES).map(([id, s]) => `<li><a class="row" href="/${id}"><span class="pal">${logo(s)}<span><b>${esc(full(s))}</b><span class="small">${esc(s.town)}</span></span></span>${CHEVRON}</a></li>`).join("")}</ul>
       <p class="small muted">The people, businesses and numbers in the samples are made up.</p>${link("/", "Back to the front page")}` });
 }
 function people() {
