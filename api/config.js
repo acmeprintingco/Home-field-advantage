@@ -10,7 +10,7 @@ module.exports = (req, res) => {
     : !key ? "SUPABASE_PUBLISHABLE_KEY is missing or empty."
     : !key.startsWith("sb_publishable_") ? "SUPABASE_PUBLISHABLE_KEY doesn't start with sb_publishable_."
     : "";
-  // Names the setting, never its value, and only on test versions.
-  if (problem) return res.status(503).json({ error: "not_configured", problem: process.env.VERCEL_ENV === "production" ? undefined : problem });
+  // Names the setting, never its value, so whoever set it up knows what to fix.
+  if (problem) return res.status(503).json({ error: "not_configured", problem });
   res.status(200).json({ url, key });
 };
