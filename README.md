@@ -28,7 +28,7 @@ Sign-in stays switched off until each step below is done. **Each one changes a l
    - Keep **Confirm email** on and anonymous sign-ins off.
    - Set the email code to expire after 600 seconds. Any code length from 6 to 10 digits works.
    - Paste `supabase/templates/code.html` into both the **Confirm sign up** and **Magic link or OTP** templates, with the subject from `supabase/config.jsonc`.
-3. Preview on `real-version` and Production each need their own copy of both. To check the live site, open `/api/config` there: it names the setting that is missing or wrong, never its value. Vercel: add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (starts with `sb_publishable_`), for Preview only at first. Vercel only uses new settings on the next build, so push or redeploy after changing them.
+3. Preview on `real-version` and Production each need their own copy of both. To check the live site, open `/api/config` there: it names the setting that is missing or wrong, never its value. Vercel: add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (starts with `sb_publishable_`), one pair for each. The key must start exactly that way, with no quote marks or spaces before it. Vercel only uses new settings on the next build, so push or redeploy after changing them.
 4. Owner: add their login email, in lowercase, to `platform_admins`.
 
 A sign-in belongs to one web address, so signing in on the main site doesn't carry over to a school's own subdomain.
