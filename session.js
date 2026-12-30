@@ -6,8 +6,9 @@ const HFA = (() => {
   function connect() {
     return connecting = connecting || (async () => {
       const r = await fetch("/api/config");
-      const c = r.headers.get("content-type")?.includes("json") ? await r.json() : {};
-      if (!c.url || !c.key) throw Object.assign(new Error("Sign-in is not set up"), { code: "not_configured" });
+      if (!r.headers.get("content-type")?.includes("json")) throw new Error(`/api/config answered ${r.status} without settings`);
+      const c = await r.json();
+      if (!c.url || !c.key) throw Object.assign(new Error("Sign-in is not set up"), { code: "not_configured", problem: c.problem });
       return supabase.createClient(c.url, c.key, { auth: { storageKey: "hfa-session", detectSessionInUrl: false } });
     })().catch(e => { connecting = null; throw e; });
   }

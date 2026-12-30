@@ -195,7 +195,7 @@ async function start() {
     else if (pending.get()) viewCode();
     else viewEmail();
   } catch (e) {
-    if (e.code === "not_configured") viewProblem("Sign-in isn’t switched on yet", "Please check back soon.");
+    if (e.code === "not_configured") viewProblem("Sign-in isn’t switched on yet", e.problem ? `Setup problem: ${e.problem}` : "Please check back soon.");
     else viewProblem("We couldn’t open sign-in", message(e));
   }
 }
