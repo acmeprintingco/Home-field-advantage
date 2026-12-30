@@ -1,0 +1,28 @@
+// Setting up a deal: three short questions the first time, one form after that. Used by businesses and school admins.
+const DEAL_IDEAS = ["Free item with a purchase", "A few dollars off something popular", "Buy one, get one"];
+const teamNames = (ids, teams) => !ids ? "Everyone" : ids.map(i => teams.find(t => t.id === i)?.name || "A team").join(", ");
+const changeOf = d => [].concat(d.deal_changes || [])[0]; // the change waiting for the school's OK, if any
+const dealFacts = (d, teams) => facts([["How often", LIMITS[d.use_limit]], ["Who can use it", teamNames(d.team_ids, teams)], ...(d.fine_print ? [["Rules", d.fine_print]] : [])]);
+
+// deal: the one to change, or null for a new one. done(result) gets "pending", "live" or "change_pending".
+function dealForm({ business, deal, teams, title, say, colors, brand, back, saveText, done, remove }) {
+  const d = deal || { deal: "", use_limit: "monthly", fine_print: "", team_ids: null };
+  show({
+    title, say, colors, brand, focus: "dl",
+    body: `<form novalidate>${field("dl", "What does a pass holder get?", d.deal, `maxlength="200" autocomplete="off" placeholder="Free cookie with any coffee"`)}
+      ${choice("lim", "How often can someone use it?", Object.entries(LIMITS), d.use_limit)}
+      ${field("fine", "Any rules?", d.fine_print, `maxlength="300" autocomplete="off" placeholder="One cookie per visit"`, "Leave this blank if there aren’t any.")}
+      ${teams.length > 1 ? `<fieldset><legend>Who can use it?</legend><label class="check"><input type="checkbox" id="all"${d.team_ids ? "" : " checked"}>Everyone</label>
+        <div id="some"${d.team_ids ? "" : " hidden"}>${teams.map(t => `<label class="check"><input type="checkbox" name="tm" value="${t.id}"${d.team_ids?.includes(t.id) ? " checked" : ""}>${esc(t.name)} fans</label>`).join("")}</div></fieldset>` : ""}
+      ${actions(saveText, "Cancel", back)}${remove ? `<button type="button" class="link" id="rm">Take this deal off the pass</button>` : ""}</form>`
+  });
+  if ($("all")) $("all").onchange = e => $("some").hidden = e.target.checked;
+  onSubmit(async () => {
+    const text = need("dl", "Say what they get.");
+    const ids = $("all") && !$("all").checked ? [...app.querySelectorAll("[name=tm]:checked")].map(x => x.value) : $("all") ? null : d.team_ids;
+    if (ids && !ids.length) throw { say: "Pick at least one team, or choose Everyone." };
+    await done(await saveDeal(business, deal?.id, text, $("lim").value, tidy($("fine").value), ids));
+  });
+  onTap($("rm"), remove, "Tap again to take it off");
+}
+const saveDeal = (business, id, text, limit, fine, teams) => ask(db.rpc("save_deal", { p_business: business, p_deal: id || null, p_text: text, p_limit: limit, p_fine: fine, p_teams: teams }));

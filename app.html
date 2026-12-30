@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home Field Advantage</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="hero"><div class="in">
+  <div class="bar"><a class="brand" href="#" id="home"><svg width="22" height="25" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1 28 6v10c0 8-5.5 14-13 17C7.5 30 2 24 2 16V6z" fill="none" stroke="currentColor" stroke-width="3"/></svg><span id="brand">Home Field Advantage</span></a>
+    <button class="menubtn" id="menubtn" hidden><svg width="18" height="14" viewBox="0 0 18 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1 2h16M1 7h16M1 12h16"/></svg>Menu</button></div>
+  <div id="hero" class="in" style="padding:0;margin:0;width:100%"><h1 tabindex="-1">Loading…</h1></div>
+</div></header>
+<main class="in body" id="app"></main>
+<dialog class="menu" id="menu" aria-label="Menu"><div class="in">
+  <div class="bar"><span class="wide">Menu</span><button class="close" id="mclose">Close</button></div>
+  <div id="mlist" style="display:contents"></div>
+  <p class="who small muted" id="who"></p>
+</div></dialog>
+<script src="/vendor/supabase-js-2.121.0.js"></script>
+<script src="/session.js"></script>
+<script src="/app.js"></script>
+<script>
+// Every page behind sign-in uses this one file. The address says which screens to load.
+const kind = location.pathname.split("/")[1].replace(".html", "");
+const files = { owner: ["owner"], admin: ["deal", "admin"], coach: ["import", "coach"], business: ["deal", "business"], pass: ["pass"] }[kind];
+if (!files) location.replace("/signin");
+else for (const f of files) document.write(`<script src="/screens/${f}.js" onerror="viewProblem('This page isn’t ready yet', 'Go back and try again later.', () => location.reload())"><\/script>`);
+</script>
+</body>
+</html>

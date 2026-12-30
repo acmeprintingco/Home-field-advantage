@@ -12,10 +12,12 @@ The live demo keeps everything in the visitor's browser. This branch adds the da
 
 - `supabase/migrations/` holds the tables, access rules and redemption logic for Supabase.
 - `signin.html` is the sign-in page at `/signin`, and `session.js` is the shared sign-in code for later pages. The demo (`index.html`) doesn't use either.
-- `owner.html` is the owner page at `/owner`: add a school in three steps, choose its colors and say who runs it. It needs no database change; the existing access rules decide who can save.
+- `app.html` is every page behind sign-in: `/owner`, `/admin`, `/coach`, `/business` and `/pass`. `app.js` has the shared parts (drawing screens, forms, colors, menu, moving between screens) and `screens/` has one file per role. Which record to open comes from `?id=`; the database's access rules decide who can see or save it.
 - `app.css` is the new design, shared by every real page. A page sets `--main`, `--dark` and `--acc` to a school's colors.
 - `supabase/tests/run.sh` checks the database rules on a throwaway local Postgres.
 - Payments are not included yet. A school admin issues passes until Stripe is added.
+
+- Waiting for Jared's yes: `supabase/migrations/20261230193000_fix_pass.sql` lets a school admin correct or cancel a pass. Until it is applied to the hosted database, that one screen says it isn't switched on yet.
 
 ### Sign-in by emailed code
 
@@ -33,4 +35,4 @@ Sign-in stays switched off until each step below is done. **Each one changes a l
 
 A sign-in belongs to one web address, so signing in on the main site doesn't carry over to a school's own subdomain.
 
-To try it on a computer with Docker, run `supabase start`, then `node tests/signin.test.js` and `node tests/owner.test.js` for the browser checks. The owner checks empty the local copy first.
+To try it on a computer with Docker, run `supabase start`, then `node tests/signin.test.js`, `node tests/owner.test.js` and `node tests/admin.test.js` for the browser checks, one at a time. The owner and admin checks empty the local copy first. Set `SHOTS=<folder>` to save a picture of each screen.

@@ -136,15 +136,15 @@ async function viewHome() {
   const day = d => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
   const rows = [
     a.owner && row("All schools", "Owner", "/owner"),
-    ...a.schools.map(s => row(s.school, "School admin")),
+    ...a.schools.map(s => row(s.school, "School admin", `/admin?id=${s.school_id}`)),
     ...a.teams.map(t => row(t.team, `Coach · ${t.school}`)),
     ...a.businesses.map(b => row(b.business, `Business · ${b.school}`)),
     ...a.passes.map(p => row(`Advantage Pass No. ${p.pass_no}`, `${p.household ? "Shared with you" : "Your pass"} · ${p.school} ${p.team} · ${p.active ? `good through ${day(p.ends)}` : "no longer active"}`))
   ].filter(Boolean);
-  const soon = rows.length > (a.owner ? 1 : 0);
+  const soon = rows.some(r => !r.includes("href"));
   show("You’re signed in", `Signed in as <strong>${esc(a.email)}</strong>.`, `
     ${rows.length ? `<h2>What you can open</h2><ul class="rows">${rows.join("")}</ul>
-      ${soon ? `<p class="small muted">${a.owner ? "The other pages" : "These pages"} are still being built. They’ll open from here when they’re ready.</p>` : ""}`
+      ${soon ? `<p class="small muted">Pages without an arrow are still being built.</p>` : ""}`
     : `<p>Nothing is linked to this email yet. If you expected a pass, a team or a business here, ask your school to check which email they have for you.</p>`}
     <button class="btn plain" id="out">Sign out</button>`);
   $("out").onclick = async e => {

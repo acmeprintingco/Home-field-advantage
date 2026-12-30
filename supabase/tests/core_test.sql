@@ -135,6 +135,23 @@ update passes set ends=current_date-2 where holder_email='fan1@x.test';
 set role authenticated;
 select t.fails($$select redeem_deal((select id from p),'00000000-0000-0000-0000-0000000000e5')$$,'not active','expired pass is refused');
 reset role;
+-- Fixing and cancelling a pass
+update passes set ends=current_date+30 where holder_email='fan1@x.test';
+set role authenticated;
+select t.who('fan1@x.test');
+select t.fails($$select fix_pass((select id from p),'Me','me@x.test',(select team_id from passes limit 1),null)$$,'not allowed','a fan cannot fix a pass');
+select t.fails($$select cancel_pass((select id from p))$$,'not allowed','a fan cannot cancel a pass');
+select t.who('admin@a.test');
+select fix_pass((select id from p),' Fan One ','NEW@x.test',(select team_id from passes where id=(select id from p)),null);
+select t.ok((select holder_name||holder_email from passes where id=(select id from p))='Fan Onenew@x.test','admin fixes a name and email');
+select t.fails($$select fix_pass((select id from p),'x','nope',(select team_id from passes where id=(select id from p)),null)$$,'required','a bad email is refused');
+select t.who('fan1@x.test'); select t.ok(t.n('select count(*) from passes')=0,'the old email loses the pass');
+select t.who('new@x.test'); select t.ok(t.n('select count(*) from passes')=1,'the new email has it');
+select t.who('admin@a.test'); select cancel_pass((select id from p));
+select t.who('new@x.test');
+select t.fails($$select redeem_deal((select id from p),'00000000-0000-0000-0000-0000000000e5')$$,'not active','a cancelled pass is refused');
+reset role;
+update passes set status='active', holder_email='fan1@x.test', ends=current_date-2 where id=(select id from p);
 -- Sign-in: what each person can open
 set role anon; select t.who(null);
 select t.fails('select my_access()','permission denied','visitor cannot ask for access details');
