@@ -10,7 +10,8 @@ let db, me;
 const p2 = n => String(n).padStart(2, "0");
 const isoDay = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
 const longDay = d => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-const shortDay = d => new Date(d + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+// Adds the year when it's far off, so a wrong year in a schedule stands out.
+const shortDay = d => { const t = new Date(d + "T12:00"); return t.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", ...(Math.abs(t - Date.now()) > 300 * 864e5 ? { year: "numeric" } : {}) }); };
 const clock = t => t ? new Date("2000-01-01T" + t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "Time TBA";
 const money = c => "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: c % 100 ? 2 : 0 });
 const count = (n, one, many = one + "s") => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
@@ -128,6 +129,12 @@ function wireCopy() {
     try { await navigator.clipboard.writeText($("note").textContent); $("copied").textContent = "Copied."; }
     catch (e) { getSelection().selectAllChildren($("note")); $("copied").textContent = "It’s selected. Copy it from here."; }
   };
+}
+
+/* ---------- The ticking clock on the cashier screen ---------- */
+function tick(each) {
+  const el = $("time"), set = () => el.textContent = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  const t = setInterval(() => { if (!el.isConnected) return clearInterval(t); set(); if (each) each(); }, 1000); set();
 }
 
 /* ---------- Moving between screens ---------- */

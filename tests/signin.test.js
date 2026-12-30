@@ -47,7 +47,9 @@ async function codeFor(email, seen = 0) {
   const heading = (page, name) => page.getByRole("heading", { name, level: 1 }).waitFor();
   const ask = async (page, email) => { await page.getByLabel("Email").fill(email); await page.getByRole("button", { name: "Email me a code" }).click(); await heading(page, "Check your email"); };
   const enter = async (page, code) => { await page.getByLabel("Code").fill(code); await page.getByRole("button", { name: "Sign in" }).click(); };
-  const signIn = async (email, seen) => { const page = await open(); await ask(page, email); await enter(page, await codeFor(email, seen)); await heading(page, "You’re signed in"); return page; };
+  // Someone with one place to go is taken straight there, so come back to the list.
+  const inside = async page => { await page.waitForFunction(() => document.querySelector("h1").textContent !== "Check your email"); await page.goto(base + "/signin"); await heading(page, "You’re signed in"); };
+  const signIn = async (email, seen) => { const page = await open(); await ask(page, email); await enter(page, await codeFor(email, seen)); await inside(page); return page; };
 
   try {
     delete process.env.SUPABASE_URL;
@@ -67,7 +69,8 @@ async function codeFor(email, seen = 0) {
     await enter(page, code.replace(/./g, d => 9 - d)); await page.getByText("That code didn’t work").waitFor(); ok(true, "a wrong code is refused");
     ok(await page.getByRole("button", { name: /Send a new code in/ }).isDisabled(), "a new code has a wait");
     await page.reload(); await heading(page, "Check your email"); ok(true, "the code step survives a reload");
-    await enter(page, code.slice(0, 3) + " " + code.slice(3)); await heading(page, "You’re signed in");
+    await enter(page, code.slice(0, 3) + " " + code.slice(3)); await page.waitForURL(/\/coach\?id=/); ok(true, "someone with one place to go is taken there");
+    await inside(page);
     const text = await page.locator("main").innerText();
     ok(/Football\s+Coach · Test High <b>Owls<\/b>/.test(text), "coach sees their team, with names shown as plain text");
     ok(!/admin|Owner|Diner|Pass No/.test(text), "coach sees nothing else");

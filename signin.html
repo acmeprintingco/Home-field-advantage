@@ -121,30 +121,30 @@ function viewCode() {
     if (code.length < 6 || code.length > 10) throw { say: "Enter all the numbers from the email." };
     await HFA.verifyCode(email, code);
     pending.clear();
-    await viewHome();
+    await viewHome(true);
   });
 }
 
-async function viewHome() {
+async function viewHome(justIn) {
   let a;
   try { a = await HFA.access(); }
   catch (e) { return viewProblem("We couldn’t load your account", message(e)); }
   // A session that is no longer good comes back with no email.
   if (!a.email) { await HFA.signOut().catch(() => {}); return viewEmail(); }
   const row = (title, note, href) => { const t = `<span><b>${esc(title)}</b><span class="small">${esc(note)}</span></span>`;
-    return `<li>${href ? `<a class="row" href="${href}">${t}${CHEVRON}</a>` : `<div class="row">${t}</div>`}</li>`; };
+    return `<li><a class="row" href="${href}">${t}${CHEVRON}</a></li>`; };
   const day = d => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
   const rows = [
     a.owner && row("All schools", "Owner", "/owner"),
     ...a.schools.map(s => row(s.school, "School admin", `/admin?id=${s.school_id}`)),
-    ...a.teams.map(t => row(t.team, `Coach · ${t.school}`)),
-    ...a.businesses.map(b => row(b.business, `Business · ${b.school}`)),
-    ...a.passes.map(p => row(`Advantage Pass No. ${p.pass_no}`, `${p.household ? "Shared with you" : "Your pass"} · ${p.school} ${p.team} · ${p.active ? `good through ${day(p.ends)}` : "no longer active"}`))
+    ...a.teams.map(t => row(t.team, `Coach · ${t.school}`, `/coach?id=${t.team_id}`)),
+    ...a.businesses.map(b => row(b.business, `Business · ${b.school}`, `/business?id=${b.business_id}`)),
+    ...a.passes.map(p => row(`Advantage Pass No. ${p.pass_no}`, `${p.household ? "Shared with you" : "Your pass"} · ${p.school} ${p.team} · ${p.active ? `good through ${day(p.ends)}` : "no longer active"}`, `/pass?id=${p.pass_id}`))
   ].filter(Boolean);
-  const soon = rows.some(r => !r.includes("href"));
+  // Right after signing in, someone with one place to go goes straight there.
+  if (justIn && rows.length === 1) return location.assign(rows[0].match(/href="([^"]+)"/)[1]);
   show("You’re signed in", `Signed in as <strong>${esc(a.email)}</strong>.`, `
-    ${rows.length ? `<h2>What you can open</h2><ul class="rows">${rows.join("")}</ul>
-      ${soon ? `<p class="small muted">Pages without an arrow are still being built.</p>` : ""}`
+    ${rows.length ? `<h2>What you can open</h2><ul class="rows">${rows.join("")}</ul>`
     : `<p>Nothing is linked to this email yet. If you expected a pass, a team or a business here, ask your school to check which email they have for you.</p>`}
     <button class="btn plain" id="out">Sign out</button>`);
   $("out").onclick = async e => {

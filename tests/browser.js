@@ -46,8 +46,8 @@ exports.run = async checks => {
   const signIn = async (email, where) => {
     const page = await open("/signin"); await at(page, "Sign in");
     await page.getByLabel("Email").fill(email); await press(page, "Email me a code"); await at(page, "Check your email");
-    await page.getByLabel("Code").fill(await codeFor(email)); await press(page, "Sign in"); await at(page, "You’re signed in");
-    if (where) await page.goto(root + where);
+    await page.getByLabel("Code").fill(await codeFor(email)); await press(page, "Sign in"); await page.waitForFunction(() => document.querySelector("h1").textContent !== "Check your email");
+    await page.goto(root + (where || "/signin")); if (!where) await at(page, "You’re signed in");
     return page;
   };
   try { await checks({ ok, open, at, press, signIn }); console.log(`=== ${name}: ${passed} passed`); }

@@ -17,7 +17,7 @@ The live demo keeps everything in the visitor's browser. This branch adds the da
 - `supabase/tests/run.sh` checks the database rules on a throwaway local Postgres.
 - Payments are not included yet. A school admin issues passes until Stripe is added.
 
-- Waiting for Jared's yes: `supabase/migrations/20261230193000_fix_pass.sql` lets a school admin correct or cancel a pass. Until it is applied to the hosted database, that one screen says it isn't switched on yet.
+- `supabase/migrations/20261230193508_fix_pass.sql` lets a school admin correct or cancel a pass. Applied to the hosted database December 30, 2026.
 
 ### Sign-in by emailed code
 
@@ -35,4 +35,4 @@ Sign-in stays switched off until each step below is done. **Each one changes a l
 
 A sign-in belongs to one web address, so signing in on the main site doesn't carry over to a school's own subdomain.
 
-To try it on a computer with Docker, run `supabase start`, then `node tests/signin.test.js`, `node tests/owner.test.js` and `node tests/admin.test.js` for the browser checks, one at a time. The owner and admin checks empty the local copy first. Set `SHOTS=<folder>` to save a picture of each screen.
+To try it on a computer with Docker, run `supabase start`, then the browser checks: `node tests/<name>.test.js` for `signin`, `coach`, `business`, `pass`, `owner` and `admin`. The owner and admin checks empty the local copy first, so run those two one at a time, after the others. Set `SHOTS=<folder>` to save a picture of each screen. `node tests/import.test.js` checks reading rosters and schedules, and needs nothing else.

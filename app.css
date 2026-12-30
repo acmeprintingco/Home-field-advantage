@@ -93,3 +93,20 @@ dialog.menu::backdrop{background:rgba(8,14,30,.55)}
 .check input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--act)}
 fieldset{border:0;margin:0;padding:0;min-width:0}
 legend{font-size:16px;font-weight:700;padding:0;margin-bottom:4px}
+.plain-list{margin:0;padding:0 0 0 20px;color:var(--muted)}
+.plain-list li{padding:3px 0;overflow-wrap:anywhere}
+input[type=file]{font-size:16px}
+/* What the cashier looks for. Always gold, whatever the school's colors, so every business learns one screen. */
+.live{background:#E0B53E;color:#13214A;border-radius:18px;padding:22px 20px;display:flex;flex-direction:column;gap:16px}
+.live .who{font-size:18px;font-weight:700}
+.live .who span{display:block;font-weight:500}
+.live .deal{font-size:clamp(30px,11vw,44px);line-height:1.04;overflow-wrap:anywhere;text-wrap:balance}
+.live .where{font-size:20px;font-weight:700;margin-top:12px}
+.live .time{font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums}
+.live.sample .time{font-size:28px}
+.live.full{position:fixed;inset:0;z-index:5;border-radius:0;justify-content:space-between;overflow:auto;padding:calc(28px + env(safe-area-inset-top,0px)) max(20px,calc(50vw - 260px)) calc(24px + env(safe-area-inset-bottom,0px))}
+.live.full .btn{background:#13214A;color:#FFFFFF}
+.stripes{height:28px;border-radius:8px;margin:14px 0 18px;background:repeating-linear-gradient(115deg,#13214A 0 18px,#7A1E2C 18px 36px);background-size:200% 100%;animation:slide 1.2s linear infinite}
+.live.sample .stripes{margin:0}
+@keyframes slide{to{background-position:-39.7px 0}}
+@media (prefers-reduced-motion:reduce){.stripes{animation:none}}
