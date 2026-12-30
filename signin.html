@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in – Home Field Advantage</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Same look as the main page in index.html */
+:root{color-scheme:light;--bg:#FAF7F2;--surface:#FFFFFF;--ink:#24100F;--muted:#6E5D59;--line:#EBE1D6;--main:#1D4ED8;--main-ink:#FFFFFF;--chip:#F3E9DC;--bad:#B42318}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#18191C;--surface:#222428;--ink:#F4F4F5;--muted:#A8ABB3;--line:#33363C;--main:#93C5FD;--main-ink:#0A1F44;--chip:#2C2F34;--bad:#FDA29B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top,0px) 0 calc(40px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:520px;margin:0 auto;padding:0 20px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px;border-radius:6px}
+.top{display:flex;align-items:center;gap:10px;padding:18px 0 4px;font-weight:700;font-size:15px;color:inherit;text-decoration:none}
+h1{font-weight:800;font-size:clamp(34px,9vw,44px);line-height:1.05;margin:32px 0 12px;letter-spacing:-.035em}
+h1:focus{outline:none}
+h2{font-size:17px;margin:28px 0 10px}
+p{margin:0 0 16px}
+.lede,.small{color:var(--muted)}
+.small{font-size:14px}
+strong{overflow-wrap:anywhere}
+label{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
+input{width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:14px}
+input:focus{border-color:var(--main);outline:none}
+input[aria-invalid=true]{border-color:var(--bad)}
+#code{font-size:30px;font-weight:800;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
+.err{color:var(--bad);font-weight:700;font-size:15px;margin:-4px 0 14px}
+.err:empty{display:none}
+.btn{display:block;width:100%;background:var(--main);color:var(--main-ink);border:0;border-radius:999px;padding:16px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button[disabled]{opacity:.5;cursor:default}
+.links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:14px}
+.link{background:none;border:0;color:var(--main);font-weight:700;padding:10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link[disabled]{color:var(--muted);text-decoration:none}
+.list{background:var(--surface);border-radius:22px;border:1px solid var(--line);overflow:hidden;margin:0 0 28px;padding:0;list-style:none}
+.list li{padding:14px 18px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list b{display:block;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="top" href="/"><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1 28 6v10c0 8-5.5 14-13 17C7.5 30 2 24 2 16V6z" fill="#1D4ED8" stroke="#60A5FA" stroke-width="1.5"/><path d="M15 9l2.3 4.7 5.2.8-3.8 3.6.9 5.1L15 20.8l-4.6 2.4.9-5.1-3.8-3.6 5.2-.8z" fill="#93C5FD"/></svg>Home Field Advantage</a>
+  <div id="app"><p class="lede" style="margin-top:32px">Loading…</p></div>
+</main>
+<script src="/vendor/supabase-js-2.121.0.js"></script>
+<script src="/session.js"></script>
+<script>
+const app = document.getElementById("app");
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const WAIT = 60; // seconds between codes; Supabase enforces the same limit
+let timer;
+
+// Phones often reload the page while someone is in their mail app, so remember that a code was sent.
+const pending = {
+  get() { try { return JSON.parse(sessionStorage.getItem("hfa-pending")); } catch (e) { return null; } },
+  set(email) { try { sessionStorage.setItem("hfa-pending", JSON.stringify({ email, at: Date.now() })); } catch (e) {} },
+  clear() { try { sessionStorage.removeItem("hfa-pending"); } catch (e) {} }
+};
+
+function message(e) {
+  switch (e.code) {
+    case "otp_expired": return "That code didn’t work. Check the numbers, or send a new code if it’s more than 10 minutes old.";
+    case "over_email_send_rate_limit":
+    case "over_request_rate_limit": return "Too many tries. Wait a few minutes, then try again.";
+    case "email_address_invalid":
+    case "validation_failed": return "Check that email address and try again.";
+    case "email_address_not_authorized": return "We can’t send codes to that address yet.";
+    case "not_configured": return "Sign-in isn’t switched on yet.";
+    default: return "Something went wrong. Check your connection and try again.";
+  }
+}
+
+function show(html, focus) {
+  clearInterval(timer);
+  app.innerHTML = html;
+  ($(focus) || app.querySelector("h1")).focus();
+}
+
+// Runs a form's work once at a time, and puts any problem next to the field.
+function onSubmit(field, busy, work) {
+  app.querySelector("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = e.target.querySelector(".btn"), label = btn.textContent;
+    if (btn.disabled) return;
+    fail(field, ""); btn.disabled = true; btn.textContent = busy;
+    try { await work($(field).value); }
+    catch (err) { fail(field, err.say || message(err)); btn.disabled = false; btn.textContent = label; }
+  });
+}
+function fail(field, text) {
+  $("err").textContent = text;
+  $(field).setAttribute("aria-invalid", String(!!text));
+  if (text) $(field).focus();
+}
+
+function viewEmail(email = "") {
+  show(`<h1 tabindex="-1">Sign in</h1>
+    <p class="lede">Enter your email and we’ll send you a 6-digit code. There’s no password to remember.</p>
+    <form novalidate>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-describedby="err" value="${esc(email)}">
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn">Email me a code</button>
+    </form>
+    <p class="small" style="margin-top:18px">Use the email your school, team or business has on file for you, or the one on your pass.</p>`, "email");
+  onSubmit("email", "Sending…", async v => {
+    const email = v.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(email)) throw { say: "Enter your full email address." };
+    await HFA.sendCode(email);
+    pending.set(email);
+    viewCode();
+  });
+}
+
+function viewCode() {
+  const { email } = pending.get();
+  show(`<h1 tabindex="-1">Check your email</h1>
+    <p class="lede">We sent a 6-digit code to <strong>${esc(email)}</strong>. It can take a minute, and it may land in spam.</p>
+    <form novalidate>
+      <label for="code">Code</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" aria-describedby="err">
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn">Sign in</button>
+    </form>
+    <div class="links"><button class="link" id="again"></button><button class="link" id="other">Use a different email</button></div>`, "code");
+  const again = $("again");
+  const tick = () => {
+    const left = Math.ceil(WAIT - (Date.now() - pending.get().at) / 1000);
+    again.disabled = left > 0;
+    again.textContent = left > 0 ? `Send a new code in ${left}s` : "Send a new code";
+    if (left <= 0) clearInterval(timer);
+  };
+  timer = setInterval(tick, 1000); tick();
+  again.onclick = async () => {
+    fail("code", ""); again.disabled = true; again.textContent = "Sending…";
+    try { await HFA.sendCode(email); pending.set(email); $("code").value = ""; $("code").focus(); timer = setInterval(tick, 1000); }
+    catch (e) { fail("code", message(e)); }
+    tick();
+  };
+  $("other").onclick = () => { pending.clear(); viewEmail(email); };
+  onSubmit("code", "Checking…", async v => {
+    const code = v.replace(/\D/g, "");
+    if (code.length !== 6) throw { say: "Enter the 6 numbers from the email." };
+    await HFA.verifyCode(email, code);
+    pending.clear();
+    await viewHome();
+  });
+}
+
+async function viewHome() {
+  let a;
+  try { a = await HFA.access(); }
+  catch (e) { return viewProblem("We couldn’t load your account", message(e)); }
+  // A session that is no longer good comes back with no email.
+  if (!a.email) { await HFA.signOut().catch(() => {}); return viewEmail(); }
+  const row = (title, note) => `<li><b>${esc(title)}</b><span class="small">${esc(note)}</span></li>`;
+  const day = d => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  const rows = [
+    a.owner && row("All schools", "Owner"),
+    ...a.schools.map(s => row(s.school, "School admin")),
+    ...a.teams.map(t => row(t.team, `Coach · ${t.school}`)),
+    ...a.businesses.map(b => row(b.business, `Business · ${b.school}`)),
+    ...a.passes.map(p => row(`Advantage Pass No. ${p.pass_no}`, `${p.household ? "Shared with you" : "Your pass"} · ${p.school} ${p.team} · ${p.active ? `good through ${day(p.ends)}` : "no longer active"}`))
+  ].filter(Boolean);
+  show(`<h1 tabindex="-1">You’re signed in</h1>
+    <p class="lede">Signed in as <strong>${esc(a.email)}</strong>.</p>
+    ${rows.length ? `<h2>What you can open</h2><ul class="list">${rows.join("")}</ul>
+      <p class="small">These pages are still being built. They’ll open from here when they’re ready.</p>`
+    : `<p>Nothing is linked to this email yet. If you expected a pass, a team or a business here, ask your school to check which email they have for you.</p>`}
+    <button class="btn ghost" id="out">Sign out</button>`);
+  $("out").onclick = async e => {
+    e.target.disabled = true;
+    await HFA.signOut().catch(() => {});
+    viewEmail();
+  };
+}
+
+function viewProblem(title, text) {
+  show(`<h1 tabindex="-1">${esc(title)}</h1><p class="lede">${esc(text)}</p><button class="btn ghost" id="retry">Try again</button>`);
+  $("retry").onclick = start;
+}
+
+async function start() {
+  try {
+    if (await HFA.signedIn()) await viewHome();
+    else if (pending.get()) viewCode();
+    else viewEmail();
+  } catch (e) {
+    if (e.code === "not_configured") viewProblem("Sign-in isn’t switched on yet", "Please check back soon.");
+    else viewProblem("We couldn’t open sign-in", message(e));
+  }
+}
+start();
+</script>
+</body>
+</html>

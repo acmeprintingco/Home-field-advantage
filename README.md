@@ -11,5 +11,25 @@ Static site (`index.html`), deployed on Vercel. No build step.
 The live demo keeps everything in the visitor's browser. This branch adds the database for the real version.
 
 - `supabase/migrations/` holds the tables, access rules and redemption logic for Supabase.
-- `supabase/tests/run.sh` checks them on a throwaway local Postgres.
+- `signin.html` is the sign-in page at `/signin`, and `session.js` is the shared sign-in code for later pages. The demo (`index.html`) doesn't use either.
+- `supabase/tests/run.sh` checks the database rules on a throwaway local Postgres.
 - Payments are not included yet. A school admin issues passes until Stripe is added.
+
+### Sign-in by emailed code
+
+A person enters their email, gets a 6-digit code, and sees what that email is linked to. `my_access()` in the database decides that from the staff, business contact and pass lists. Anyone can request a code, and an email that isn't on a list sees nothing.
+
+Sign-in stays switched off until each step below is done. **Each one changes a live service, so each needs Jared's yes.**
+
+1. Supabase database: apply `supabase/migrations/*_sign_in.sql`.
+2. Supabase, Authentication settings:
+   - Keep **Confirm email** on and anonymous sign-ins off.
+   - Set the email code to 6 digits, expiring after 600 seconds.
+   - Paste `supabase/templates/code.html` into both the **Confirm sign up** and **Magic link or OTP** templates, with the subject from `supabase/config.jsonc`.
+3. Vercel: add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (starts with `sb_publishable_`), for Preview only at first.
+4. Owner: add their login email, in lowercase, to `platform_admins`.
+5. Before outside users: connect an email service. Until then Supabase only emails members of its own team, a few times an hour.
+
+A sign-in belongs to one web address, so signing in on the main site doesn't carry over to a school's own subdomain.
+
+To try it on a computer with Docker, run `supabase start`, then `node tests/signin.test.js` for the browser checks.

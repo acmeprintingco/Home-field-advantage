@@ -8,7 +8,7 @@ begin execute q; perform t.ok(false, what || ' (was allowed)');
 exception when others then perform t.ok(sqlerrm ilike '%'||expect||'%', what || case when sqlerrm ilike '%'||expect||'%' then '' else ' (got: '||sqlerrm||')' end); end $$;
 create function t.n(q text) returns bigint language plpgsql as $$ declare r bigint; begin execute q into r; return r; end $$;
 grant usage on schema t to anon, authenticated; grant execute on all functions in schema t to anon, authenticated;
-create function t.who(e text) returns void language sql as $$ select set_config('request.jwt.claims', case when e is null then '' else json_build_object('email', e)::text end, false) $$;
+create function t.who(e text) returns void language sql as $$ select set_config('request.jwt.claims', case when e is null then '' else json_build_object('email', e, 'amr', json_build_array(json_build_object('method','otp')))::text end, false) $$;
 grant execute on function t.who(text) to anon, authenticated;
 
 insert into platform_admins values ('owner@x.test');
@@ -134,6 +134,28 @@ reset role;
 update passes set ends=current_date-2 where holder_email='fan1@x.test';
 set role authenticated;
 select t.fails($$select redeem_deal((select id from p),'00000000-0000-0000-0000-0000000000e5')$$,'not active','expired pass is refused');
+reset role;
+-- Sign-in: what each person can open
+set role anon; select t.who(null);
+select t.fails('select my_access()','permission denied','visitor cannot ask for access details');
+reset role;
+insert into school_staff (school_id,team_id,email,role) values ('draft','00000000-0000-0000-0000-0000000000d1','coach@d.test','coach');
+set role authenticated;
+select t.who('owner@x.test'); select t.ok((my_access()->>'owner')::boolean,'owner is recognised');
+select t.who('admin@a.test');
+select t.ok(my_access()->'schools' = '[{"school_id":"alpha","school":"Alpha High Lions"}]' and not (my_access()->>'owner')::boolean,'admin gets only their school');
+select t.ok(my_access()->'teams'='[]' and my_access()->'businesses'='[]' and my_access()->'passes'='[]','admin gets no one else''s roles');
+select t.who('coach@d.test'); select t.ok(my_access()#>>'{teams,0,school}'='Draft High Owls','coach sees their school before it is published');
+select t.who('pizza@biz.test'); select t.ok(my_access()#>>'{businesses,0,business}'='Pizza Place','business owner gets their business');
+select t.who('two@x.test'); select t.ok((my_access()#>>'{passes,0,household}')::boolean,'household member gets the shared pass');
+select t.who('fan1@x.test'); select t.ok(jsonb_array_length(my_access()->'passes')=1 and not (my_access()#>>'{passes,0,active}')::boolean,'expired pass is marked inactive');
+select t.who('nobody@x.test');
+select t.ok(my_access() = '{"email":"nobody@x.test","owner":false,"schools":[],"teams":[],"businesses":[],"passes":[]}','unknown email gets nothing');
+-- An address that wasn't proven with an emailed code counts for nothing
+select set_config('request.jwt.claims','{"email":"owner@x.test","amr":[{"method":"password"}]}',false);
+select t.ok(not (my_access()->>'owner')::boolean and my_access()->>'email' is null,'password session is not trusted as the owner');
+select set_config('request.jwt.claims','{"email":"admin@a.test"}',false);
+select t.ok(t.n('select count(*) from passes')=0,'session with no sign-in method sees no passes');
 reset role;
 \pset format unaligned
 \pset tuples_only on
