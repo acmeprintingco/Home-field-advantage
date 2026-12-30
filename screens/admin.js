@@ -103,6 +103,7 @@ async function passes(load) {
     body: `<div class="field"><label for="q">Find someone</label><input id="q" type="search" autocomplete="off" placeholder="Name, email or pass number"></div><div id="list" aria-live="polite"><p class="muted">Loading…</p></div>` });
   let timer, n = 0;
   const run = async () => {
+    if (!$("q")) return; // they moved on while the search was waiting
     const mine = ++n, q = $("q").value.replace(/[,()"\\*%:]/g, " ").trim();
     let r = db.from("passes").select("id,pass_no,holder_name,holder_email,status,teams(name)").eq("school_id", S.id).order("pass_no", { ascending: false }).limit(50);
     if (/^#?\d{1,8}$/.test(q)) r = r.eq("pass_no", +q.replace("#", ""));
