@@ -1,7 +1,7 @@
 // The two sample schools: made-up people, businesses and numbers. Everything stays in the visitor's own browser.
 const SAMPLES = {
   tigers: {
-    name: "Dundy County-Stratton", mascot: "Tigers", town: "Benkelman, NE", colors: { main: "#7A1E2C", dark: "#13214A", acc: "#E0B53E" },
+    name: "Dundy County-Stratton", mascot: "Tigers", logo: "/sample/tigers.png", town: "Benkelman, NE", colors: { main: "#7A1E2C", dark: "#13214A", acc: "#E0B53E" },
     rivals: ["Perkins County", "Hitchcock County", "Wallace", "Maywood-Hayes Center", "Southwest", "Arapahoe", "Medicine Valley", "Sutherland"],
     // team, coach, goal, passes credited to the whole team, then [jersey, passes] for each player
     teams: [["Football", "Dan Weber", 150, 14, [[7, 23], [12, 17], [22, 31], [54, 9]]], ["Volleyball", "Kara Lutz", 80, 6, [[2, 12], [9, 18], [11, 9], [15, 14]]], ["Boys Basketball", "Tom Fritzler", 80, 5, [[3, 11], [10, 15], [24, 8]]], ["Girls Basketball", "Jill Hansen", 80, 7, [[4, 9], [13, 16], [21, 12]]], ["Track & Field", "Rob Kuhlman", 60, 4, [[5, 10], [8, 7]]]],
@@ -21,7 +21,7 @@ const SAMPLES = {
     ]
   },
   bison: {
-    name: "McCook", mascot: "Bison", town: "McCook, NE", colors: { main: "#B8001F", dark: "#0B0B0C", acc: "#FFFFFF" },
+    name: "McCook", mascot: "Bison", logo: "/sample/bison.png", town: "McCook, NE", colors: { main: "#B8001F", dark: "#0B0B0C", acc: "#FFFFFF" },
     rivals: ["North Platte", "Gothenburg", "Lexington", "Holdrege", "Ogallala", "Cozad", "Sidney", "Broken Bow"],
     teams: [["Football", "Matt Ricketts", 200, 15, [[3, 28], [21, 19], [44, 22]]], ["Volleyball", "Erin Polk", 100, 9, [[8, 34], [12, 11], [17, 15]]], ["Boys Basketball", "Steve Cramer", 100, 6, [[5, 16], [23, 13]]], ["Girls Basketball", "Amy Dietz", 100, 7, [[2, 18], [14, 10]]], ["Wrestling", "Josh Peck", 60, 3, [[14, 12], [31, 9]]], ["Track & Field", "Lisa Vrbas", 80, 5, [[6, 11], [19, 8]]]],
     businesses: [
