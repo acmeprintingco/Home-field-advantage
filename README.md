@@ -4,7 +4,7 @@ A school fundraising app: buy one season pass, use deals at local businesses, an
 
 Static site on Vercel with a Supabase database. No build step. New work goes on `real-version` and reaches `main`, the live site, through a pull request.
 
-- `index.html` is the front page. It needs no settings and no database, so it works even if sign-in is off.
+- `index.html` is the front page. It needs no settings and no database, so it works even if sign-in is off. Its picture, `front-phone.webp`, is an Adobe Stock photo (371359161, free license) with the app's cashier screen placed on the phone; the school and restaurant are made up. If the cashier screen changes, redo the picture.
 - `demo.html` is the sample schools, at `/demo`, `/tigers` and `/bison`. They run the real app's screens on made-up data, so a change to `screens/`, `app.js` or `app.css` shows up there too. `sample/data.js` has the two schools, `sample/db.js` stands in for sign-in and the database, and `sample/tour.js` has the pages only the sample needs. Everything stays in the visitor's browser. When a screen starts using a new table or database action, add it to `sample/db.js`.
 
 ## The real app
