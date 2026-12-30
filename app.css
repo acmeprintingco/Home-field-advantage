@@ -113,6 +113,18 @@ input[type=file]{font-size:16px}
 .live.sample .stripes{margin:0}
 @keyframes slide{to{background-position:-39.7px 0}}
 @media (prefers-reduced-motion:reduce){.stripes{animation:none}}
+/* Featured deals on the front page. The team icons cut their details out in the chip's own color. */
+#deals{display:flex;flex-direction:column;gap:12px;margin-bottom:8px}
+.deals,.teams{list-style:none;margin:0;padding:0;display:flex}
+.deals{flex-direction:column;gap:12px}
+.deals>li{display:flex;flex-direction:column;gap:2px;padding:16px;border:1.5px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+.deals b{font-size:19px;line-height:1.3}
+.teams{flex-wrap:wrap;gap:8px;margin-top:10px}
+.team{--main:var(--chip);display:flex;align-items:center;gap:7px;min-height:36px;padding:6px 12px;border:0;border-radius:10px;background:var(--chip);font-size:15px;font-weight:700;line-height:1.2}
+.team svg{flex:none;color:var(--act)}
+.team.more{position:relative;gap:4px;cursor:pointer}
+.team.more::after{content:"";position:absolute;inset:-4px}
+.team.more svg{color:inherit}
 /* Across the top of the sample schools */
 .strip{display:flex;align-items:center;justify-content:center;gap:4px 16px;flex-wrap:wrap;padding:0 20px;background:#111A33;color:#FFFFFF;font-size:15px}
 .strip a{display:flex;align-items:center;min-height:44px;color:inherit;font-weight:700;text-underline-offset:3px}
