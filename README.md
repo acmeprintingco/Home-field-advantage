@@ -5,12 +5,12 @@ A school fundraising app: buy one season pass, use deals at local businesses, an
 Static site on Vercel with a Supabase database. No build step. New work goes on `real-version` and reaches `main`, the live site, through a pull request.
 
 - `index.html` is the front page. It needs no settings and no database, so it works even if sign-in is off.
-- `demo.html` is the old demo, at `/demo`, `/tigers` and `/bison`. It keeps everything in the visitor's browser, payments are simulated and the businesses are samples.
+- `demo.html` is the sample schools, at `/demo`, `/tigers` and `/bison`. They run the real app's screens on made-up data, so a change to `screens/`, `app.js` or `app.css` shows up there too. `sample/data.js` has the two schools, `sample/db.js` stands in for sign-in and the database, and `sample/tour.js` has the pages only the sample needs. Everything stays in the visitor's browser. When a screen starts using a new table or database action, add it to `sample/db.js`.
 
 ## The real app
 
 - `supabase/migrations/` holds the tables, access rules and redemption logic for Supabase.
-- `signin.html` is the sign-in page at `/signin`, and `session.js` is the shared sign-in code for later pages. The demo doesn't use either.
+- `signin.html` is the sign-in page at `/signin`, and `session.js` is the shared sign-in code for later pages. The sample schools don't use either.
 - `app.html` is every page behind sign-in: `/owner`, `/admin`, `/coach`, `/business` and `/pass`. `app.js` has the shared parts (drawing screens, forms, colors, menu, moving between screens) and `screens/` has one file per role. Which record to open comes from `?id=`; the database's access rules decide who can see or save it.
 - `app.css` is the new design, shared by every real page. A page sets `--main`, `--dark` and `--acc` to a school's colors.
 - `supabase/tests/run.sh` checks the database rules on a throwaway local Postgres.
@@ -37,4 +37,4 @@ A sign-in belongs to one web address, so signing in on the main site doesn't car
 
 In Vercel, open Deployments, then the last good production deployment, and choose **Instant Rollback**. The rollback stays in place, and later pushes to `main` don't go live, until someone undoes it in Vercel. Then revert the pull request so `main` matches. Rolling back the site doesn't change the database.
 
-To try it on a computer with Docker, run `supabase start`, then the browser checks: `node tests/<name>.test.js` for `signin`, `coach`, `business`, `pass`, `owner` and `admin`. The owner and admin checks empty the local copy first, so run those two one at a time, after the others. Set `SHOTS=<folder>` to save a picture of each screen. `node tests/import.test.js` checks reading rosters and schedules, and needs nothing else.
+To try it on a computer with Docker, run `supabase start`, then the browser checks: `node tests/<name>.test.js` for `signin`, `coach`, `business`, `pass`, `owner` and `admin`. The owner and admin checks empty the local copy first, so run those two one at a time, after the others. Set `SHOTS=<folder>` to save a picture of each screen. `node tests/sample.test.js` walks through the sample schools, and `node tests/import.test.js` checks reading rosters and schedules, and neither needs a database.

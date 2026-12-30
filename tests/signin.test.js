@@ -77,8 +77,8 @@ async function codeFor(email, seen = 0) {
     await page.reload(); await heading(page, "You’re signed in"); ok(true, "stays signed in after a reload");
     await page.getByRole("button", { name: "Sign out" }).click(); await heading(page, "Sign in");
     await page.reload(); await heading(page, "Sign in"); ok(true, "sign out sticks");
-    await page.goto(base + "/"); await heading(page, /^One pass/); await page.getByRole("link", { name: "Look around a sample school" }).click(); await page.getByText("Find your school").waitFor(); ok(true, "the front page leads to the demo");
-    await page.locator(".list a").first().click(); await page.waitForURL(/\/tigers/); ok(!/One pass\. Local/.test(await page.locator("body").innerText()), "a sample school still opens at its old address");
+    await page.goto(base + "/"); await heading(page, /^One pass/); await page.getByRole("link", { name: "Look around a sample school" }).click(); await heading(page, "Pick a sample school"); ok(true, "the front page leads to the sample schools");
+    await page.getByRole("link", { name: /Tigers/ }).click(); await page.waitForURL(/\/tigers/); await heading(page, "Who do you want to be?"); ok(true, "a sample school still opens at its old address");
 
     const cases = { owner: /All schools\s+Owner/, admin: /School admin/, biz: /Test Diner\s+Business/, fan: /Pass No\. 101\s+Your pass · .* good through/, household: /Pass No\. 101\s+Shared with you/, nobody: /Nothing is linked to this email yet/ };
     await Promise.all(Object.entries(cases).map(async ([who, re]) => {

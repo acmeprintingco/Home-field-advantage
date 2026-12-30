@@ -1,4 +1,4 @@
-/* The new look, shared by every real (non-demo) page. A page sets --main, --dark and --acc to a school's colors. */
+/* The look of every page. A page sets --main, --dark and --acc to a school's colors. */
 :root{color-scheme:light;--main:#0A1F44;--main-ink:#FFFFFF;--dark:#13214A;--dark-ink:#FFFFFF;--acc:#E0B53E;--acc-ink:#13214A;
   --bg:#FFFFFF;--ink:#111A33;--muted:#4B5368;--line:#D9DDE6;--edge:#8A92A6;--chip:#E8EAF0;--act:#13214A;--act-ink:#FFFFFF;--bad:#B42318}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0E1424;--ink:#F3F5FA;--muted:#A9B2C7;--line:#2B3550;--edge:#6C7793;--chip:#1E2842;--act:#E0B53E;--act-ink:#13214A;--bad:#FDA29B}}
@@ -80,7 +80,7 @@ dialog.menu::backdrop{background:rgba(8,14,30,.55)}
 .field select,.field textarea{width:100%;min-height:52px;padding:13px 14px;background:var(--bg);color:inherit;font:inherit;border:1.5px solid var(--edge);border-radius:12px}
 .field textarea{resize:vertical;line-height:1.5}
 .field .hint{font-size:15px;color:var(--muted)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
 .stats{display:flex;flex-wrap:wrap;gap:16px 28px}
 .stats div{flex:1 1 110px}
 .stats b{display:block;font-size:30px;line-height:1.1;font-stretch:114%;font-weight:800;letter-spacing:-.02em}
@@ -110,3 +110,6 @@ input[type=file]{font-size:16px}
 .live.sample .stripes{margin:0}
 @keyframes slide{to{background-position:-39.7px 0}}
 @media (prefers-reduced-motion:reduce){.stripes{animation:none}}
+/* Across the top of the sample schools */
+.strip{display:flex;align-items:center;justify-content:center;gap:4px 16px;flex-wrap:wrap;padding:0 20px;background:#111A33;color:#FFFFFF;font-size:15px}
+.strip a{display:flex;align-items:center;min-height:44px;color:inherit;font-weight:700;text-underline-offset:3px}

@@ -5,6 +5,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const CHEVRON = `<svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l7 7-7 7"/></svg>`;
 const LIMITS = { monthly: "Once a month", unlimited: "Every visit", once: "One time" };
 let db, me;
+// On a sample school, links to other parts of the app stay inside the sample.
+const inSample = typeof SAMPLE !== "undefined", at = h => inSample && /^\/(admin|coach|business|pass|signin)\b/.test(h) ? SAMPLE + h.replace("/signin", "") : h;
 
 /* ---------- Dates and words ---------- */
 const p2 = n => String(n).padStart(2, "0");
@@ -66,9 +68,9 @@ function show({ title, say = "", step, of = 3, next = "", body = "", focus, colo
   scrollTo(0, 0);
   ($(focus) || hero.querySelector("h1")).focus({ preventScroll: true });
 }
-const link = (href, text, kind = "plain") => `<a class="btn ${kind}" href="${esc(href)}">${text}</a>`;
+const link = (href, text, kind = "plain") => `<a class="btn ${kind}" href="${esc(at(href))}">${text}</a>`;
 const row = (title, note, href, tag) => { const t = `<span><b>${esc(title)}</b>${note ? `<span class="small">${esc(note)}</span>` : ""}</span>${tag ? `<span class="tag">${esc(tag)}</span>` : ""}`;
-  return `<li>${href ? `<a class="row" href="${esc(href)}">${t}${tag ? "" : CHEVRON}</a>` : `<div class="row">${t}</div>`}</li>`; };
+  return `<li>${href ? `<a class="row" href="${esc(at(href))}">${t}${tag ? "" : CHEVRON}</a>` : `<div class="row">${t}</div>`}</li>`; };
 const rows = list => `<ul class="rows">${list.join("")}</ul>`;
 const facts = list => `<dl class="facts">${list.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
 const stats = list => `<div class="stats">${list.map(([n, l]) => `<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join("")}</div>`;
@@ -157,11 +159,11 @@ function viewProblem(title, text, again) {
   $("retry").onclick = again;
 }
 function menu(everyDay, settings, who) {
-  const list = items => rows(items.map(([t, h]) => `<li><a class="row" href="${esc(h)}"><b>${esc(t)}</b></a></li>`));
-  $("mlist").innerHTML = `<div><h2 class="muted">Every day</h2>${list(everyDay)}</div><div><h2 class="muted">Settings</h2>${list([...settings, ["Switch account or role", "/signin"]])}<ul class="rows"><li><button class="row" id="mout"><b>Sign out</b></button></li></ul></div>`;
+  const list = items => rows(items.map(([t, h]) => `<li><a class="row" href="${esc(at(h))}"><b>${esc(t)}</b></a></li>`));
+  $("mlist").innerHTML = `<div><h2 class="muted">Every day</h2>${list(everyDay)}</div><div><h2 class="muted">Settings</h2>${list([...settings, ...(inSample ? [["Be someone else", SAMPLE], ["Leave the sample", "/"]] : [["Switch account or role", "/signin"]])])}${inSample ? "" : `<ul class="rows"><li><button class="row" id="mout"><b>Sign out</b></button></li></ul>`}</div>`;
   $("who").textContent = who;
   $("menubtn").hidden = false;
-  $("mout").onclick = async () => { await HFA.signOut().catch(() => {}); location.href = "/signin"; };
+  if ($("mout")) $("mout").onclick = async () => { await HFA.signOut().catch(() => {}); location.href = "/signin"; };
   // A link to the screen already showing doesn't change the address, so close the menu and redraw.
   $("mlist").querySelectorAll('a[href^="#"]').forEach(a => a.onclick = e => { e.preventDefault(); $("menu").close(); go(a.getAttribute("href")); });
 }
