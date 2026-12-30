@@ -4,7 +4,8 @@ let passed = 0, shot = 0; const ok = (c, what) => { assert(c, what); passed++; c
 (async () => {
   await new Promise(r => server.listen(0, "127.0.0.1", r)); const root = `http://127.0.0.1:${server.address().port}`, W = +process.env.WIDTH || 390, browser = await chromium.launch();
   const page = await (await browser.newContext({ viewport: { width: W, height: 844 }, colorScheme: process.env.DARK ? "dark" : "light" })).newPage(); page.setDefaultTimeout(5000);
-  const bad = []; page.on("pageerror", e => bad.push(e.message)); page.on("console", m => m.type() === "error" && !/fonts|ERR_/.test(m.text()) && bad.push(m.text())); page.on("request", r => /api\/config|supabase/.test(r.url()) && bad.push("asked the real database: " + r.url()));
+  const bad = []; page.on("pageerror", e => bad.push(e.message)); page.on("console", m => m.type() === "error" && !/fonts|ERR_/.test(m.text()) && bad.push(m.text())); page.on("request", r => /api\/config|supabase/.test(r.url()) && !(r.headers().referer === root + "/") && bad.push("asked the real database: " + r.url()));
+  await page.route("**/api/config", r => r.fulfill({ json: { error: "not_configured" } })); // The front page may ask, for its featured deals. The sample schools may not.
   const at = async h => { await page.getByRole("heading", { level: 1, name: h }).waitFor().catch(async () => { throw Error(`expected ${h}, got ${await page.locator("h1").innerText()} ${bad}`); }); assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "sideways scrolling: " + h);
     if (process.env.SHOTS) { await page.evaluate(() => document.fonts.ready); await page.screenshot({ path: `${process.env.SHOTS}/${String(++shot).padStart(2, "0")}.png` }); } };
   const tap = t => page.getByRole("link", { name: t }).or(page.getByRole("button", { name: t })).first().click(), menu = async t => { await tap("Menu"); await page.locator("#menu").getByText(t, { exact: true }).click(); };

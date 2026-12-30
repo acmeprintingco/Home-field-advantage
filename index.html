@@ -21,6 +21,7 @@
 </div></header>
 <main class="in body">
   <p class="muted">Have a pass, or help run a team, a school or a business? Sign in with your email. There’s no password.</p>
+  <section id="deals" hidden></section>
   <h2>How it works</h2>
   <ul class="rows">
     <li><div class="row"><span><b>Schools</b><span class="small">Pick the teams, sign up local businesses and give out passes.</span></span></div></li>
@@ -31,6 +32,8 @@
   <p class="muted">Ask your school if they’re taking part. For now, passes come from the school.</p>
   <a class="btn plain" href="/demo">Look around a sample school</a>
 </main>
+<script src="/icons.js"></script>
+<script src="/featured.js"></script>
 <script>
 // Someone already signed in on this phone goes back to their own page.
 try { if (localStorage.getItem("hfa-session")) document.getElementById("in").textContent = "Open my account"; } catch (e) {}

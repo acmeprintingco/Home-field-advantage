@@ -12,7 +12,7 @@ const SAMPLES = {
       ["Taqueria El Sol", "Food", "77 River Rd", "Luis Ortega", [["Free chips and queso with any entrée", "unlimited", "Dine-in only", 102]]],
       ["Lakeside Lanes", "Fun", "1200 Shoreline Dr", "Gary Pfeifer", [["Free shoe rental for up to 4", "monthly", "Not on league nights", 27, { change: { deal: "Free shoe rental for up to 2", use_limit: "monthly" } }]]],
       ["Main Street Cinema", "Fun", "140 Main St", "Tom Weller", [["$3 off any movie ticket", "unlimited", "One ticket per visit", 49]]],
-      ["The Sport Shack", "Shopping", "3 Commerce Pkwy", "Brett Kunkel", [["20% off cleats, gloves and bats", "once", "Full-price items only", 21]]],
+      ["The Sport Shack", "Shopping", "3 Commerce Pkwy", "Brett Kunkel", [["20% off cleats, gloves and bats", "once", "Full-price items only", 21, { teams: ["Football", "Track & Field"] }]]],
       ["Pinecrest Hardware", "Shopping", "60 Pinecrest Blvd", "Dale Shaw", [["15% off one item", "once", "Not power tools or gift cards", 30]]],
       ["Glow Car Wash", "Services", "880 Route 9", "Chris Odle", [["$10 off the Ultimate wash", "once", "Not with memberships", 26]]],
       ["Fresh Cuts Barbershop", "Services", "31 Oak St", "Marcus Bell", [["$5 off any haircut", "monthly", "", 38]]],
