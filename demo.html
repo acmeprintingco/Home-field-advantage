@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home Field Advantage – demo</title>
+<meta name="description" content="Home Field Advantage: a fundraising pass that saves you money at local businesses all season while backing your team.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#FAF7F2; --surface:#FFFFFF; --ink:#24100F; --muted:#6E5D59; --line:#EBE1D6;
+  --c-dark:var(--c-dark); --c-main:var(--c-main); --c-light:var(--c-light); --c-acc:var(--c-acc); --c-acc2:var(--c-acc2);
+  --royal:var(--c-main); --royal-ink:var(--c-ink1,#FFFFFF); --gold:var(--c-acc); --gold-ink:#FFFFFF;
+  --chip:#F3E9DC; --warn:#9A5B00;
+  --display:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --body:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#18191C; --surface:#222428; --ink:#F4F4F5; --muted:#A8ABB3; --line:#33363C;
+    --royal:var(--c-acc2); --royal-ink:var(--c-ink2,#1A0A09); --gold:var(--c-acc2); --chip:#2C2F34; --warn:#FFC86B;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#18191C; --surface:#222428; --ink:#F4F4F5; --muted:#A8ABB3; --line:#33363C;
+  --royal:var(--c-acc2); --royal-ink:var(--c-ink2,#1A0A09); --gold:var(--c-acc2); --chip:#2C2F34; --warn:#FFC86B;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;padding:0 20px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+
+.top{display:flex;align-items:center;gap:10px;padding:18px 0 4px;font-weight:700;font-size:15px}
+.top svg{flex:none}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,11vw,58px);line-height:1;margin:22px 0 14px;letter-spacing:-.04em}
+h2{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.1;margin:28px 0 12px;letter-spacing:-.03em}
+h3{font-size:17px;margin:28px 0 10px}
+p{margin:0 0 14px}
+.lede{color:var(--muted);max-width:40ch}
+.small{font-size:14px;color:var(--muted)}
+
+/* The pass: the one bold element */
+.pass{position:relative;color:#fff;border-radius:26px;padding:20px 24px 22px;overflow:hidden;margin:22px 0;
+  background:radial-gradient(circle at 88% 12%,color-mix(in srgb,var(--c-acc2) 45%,transparent),transparent 42%),linear-gradient(135deg,var(--c-dark) 0%,var(--c-main) 55%,var(--c-light) 100%);
+  box-shadow:0 24px 48px -22px color-mix(in srgb,var(--c-main) 60%,transparent)}
+.pass::after{content:"";position:absolute;right:-70px;bottom:-90px;width:230px;height:230px;border-radius:50%;
+  border:30px solid rgba(255,255,255,.09)}
+.pass-top{display:flex;justify-content:space-between;font-weight:700;font-size:14px;padding-right:76px}
+.pass-num{font-family:var(--display);font-weight:800;font-size:clamp(84px,26vw,120px);line-height:.9;letter-spacing:-.05em;margin:16px 0 12px;position:relative;z-index:1}
+.pass-num .no{font-size:.26em;vertical-align:top;margin-right:4px;display:inline-block;padding-top:.3em}
+.pass-who{display:flex;flex-direction:column;padding-right:76px}
+.pass-who strong{font-size:19px}
+.pass-who span{font-size:14px}
+.pass.sample .pass-num{opacity:.35}
+.pass-by{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.28);font-size:13px}
+.pass-by span{border:1.5px dashed rgba(255,255,255,.65);border-radius:8px;padding:4px 10px;font-weight:700}
+.partners{margin:36px 0 8px;text-align:center}
+.partners .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 10px}
+.slot{border:1.5px dashed var(--line);border-radius:16px;display:grid;place-items:center;color:var(--muted);font-weight:700;font-size:14px;background:var(--surface)}
+.slot.big{height:76px;margin-bottom:18px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slots .slot{height:54px;font-size:12px;padding:0 6px;text-align:center}
+
+.price{display:flex;align-items:baseline;gap:10px;margin:4px 0 16px}
+.price b{font-family:var(--display);font-weight:800;font-size:52px;line-height:1;letter-spacing:-.04em}
+label.f{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
+.field{width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:14px}
+.field:focus{border-color:var(--royal);outline:none}
+.btn{display:block;width:100%;background:var(--royal);color:var(--royal-ink);border:0;border-radius:999px;padding:16px;font-weight:700;font-size:17px;box-shadow:0 10px 24px -12px color-mix(in srgb,var(--c-main) 70%,transparent);cursor:pointer;text-align:center;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.linkbtn{background:none;border:0;color:var(--link,var(--royal));font-weight:700;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:12px;padding:10px 0;align-items:start}
+ol.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--chip);color:var(--link,var(--royal))}
+.bizwrap{display:flex;flex-wrap:wrap;gap:8px}
+.bizwrap span{background:var(--chip);padding:6px 12px;border-radius:999px;font-size:14px}
+
+/* Offers */
+.search{margin:4px 0 12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px}
+.chip{flex:none;border:0;background:var(--chip);border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--royal);color:var(--royal-ink)}
+.banner{background:var(--surface);border:1.5px dashed var(--royal);border-radius:14px;padding:14px 16px;margin:6px 0 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.banner .btn{width:auto;padding:10px 16px;font-size:15px;flex:none}
+.list{background:var(--surface);border-radius:22px;border:1px solid var(--line);overflow:hidden}
+.row{display:grid;grid-template-columns:46px 1fr auto;gap:14px;align-items:center;padding:14px 16px;width:100%;background:none;border:0;border-top:1px solid var(--line);text-align:left;cursor:pointer}
+.row:first-child{border-top:0}
+.row:hover{background:color-mix(in srgb,var(--chip) 50%,transparent)}
+.logo{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px}
+.row .biz{font-size:14px;color:var(--muted)}
+.row .deal{font-weight:700;line-height:1.3}
+.tag{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--chip);white-space:nowrap}
+.tag.used{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+
+/* Pass page */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.stat b{display:block;font-family:var(--display);font-weight:800;font-size:36px;line-height:1.05;letter-spacing:-.04em;color:var(--link,var(--royal))}
+.hist .row{cursor:default;grid-template-columns:46px 1fr}
+.hist .row:hover{background:none}
+
+/* Tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 12px;color:var(--muted);text-decoration:none;font-weight:700;font-size:13px}
+.tabs a[aria-current="page"]{color:var(--link,var(--royal))}
+
+/* Sheet */
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(8,10,20,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;animation:up .22s ease-out}
+.grab{width:44px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 14px}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sheet .logo{width:58px;height:58px;font-size:20px}
+.sheet .bigdeal{font-family:var(--display);font-weight:800;font-size:32px;line-height:1.1;letter-spacing:-.03em;margin:14px 0 10px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:14px 0 20px}
+.meta dt{color:var(--muted)}
+.meta dd{margin:0}
+.notice{color:var(--warn);font-weight:700;font-size:15px;margin:-6px 0 14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.test{font-size:13px;background:var(--chip);border-radius:8px;padding:8px 12px;margin:0 0 14px}
+.ok{width:72px;height:72px;border-radius:50%;background:var(--c-main);display:grid;place-items:center;margin:8px auto 14px}
+
+/* Redemption screen */
+.redeem{position:fixed;inset:0;z-index:60;background:linear-gradient(160deg,var(--c-dark) 0%,var(--c-main) 60%,var(--c-light) 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));overflow:hidden}
+.redeem::before{content:"";position:absolute;inset:-60%;background:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 24px,transparent 24px 48px);animation:slide 1.6s linear infinite}
+@keyframes slide{to{transform:translateX(67.88px)}}
+.redeem > *{position:relative}
+.redeem .check{width:96px;height:96px;border-radius:50%;background:#fff;display:grid;place-items:center;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3)}}
+.redeem .r-biz{font-size:18px;font-weight:700;margin:20px 0 2px;opacity:.9}
+.redeem .r-deal{font-family:var(--display);font-weight:800;font-size:clamp(32px,9vw,46px);line-height:1.05;letter-spacing:-.03em;max-width:14ch;margin:0 auto 18px}
+.redeem .clock{font-family:var(--display);font-weight:800;font-size:clamp(56px,17vw,88px);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.redeem .r-date{font-size:17px;margin:6px 0 18px}
+.redeem .r-pass{background:rgba(0,0,0,.22);border-radius:12px;padding:10px 16px;font-size:15px;margin-bottom:24px}
+.redeem .btn{background:#fff;color:var(--c-main);max-width:320px}
+.redeem .hint{font-size:13px;opacity:.85;margin-top:14px;max-width:30ch}
+
+/* Welcome tour */
+.scrim.center{align-items:center;padding:20px}
+.welcome{background:var(--bg);width:100%;max-width:420px;border-radius:28px;padding:30px 24px 22px;text-align:center;animation:up .25s ease-out}
+.w-icon{width:84px;height:84px;border-radius:26px;margin:0 auto 18px;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(circle at 80% 15%,color-mix(in srgb,var(--c-acc2) 60%,transparent),transparent 50%),linear-gradient(135deg,var(--c-dark),var(--c-main) 60%,var(--c-light));box-shadow:0 16px 30px -16px color-mix(in srgb,var(--c-main) 70%,transparent)}
+.w-step{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--link,var(--royal));font-weight:800;margin:0 0 6px}
+.welcome h2{margin:0 0 10px}
+.welcome .w-body{color:var(--muted);min-height:100px;margin:0 0 8px}
+.dots{display:flex;justify-content:center;gap:8px;margin:0 0 20px}
+.dots i{width:8px;height:8px;border-radius:99px;background:var(--line);transition:width .2s}
+.dots i.on{width:24px;background:var(--royal)}
+.w-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
+
+/* Demo role switcher */
+.rolebar{position:sticky;top:0;z-index:15;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.rolebar .wrap{display:flex;align-items:center;gap:10px;padding-top:8px;padding-bottom:8px}
+.rolebar .lbl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);flex:none}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--chip);border-radius:999px;padding:4px;flex:1}
+.seg a{text-align:center;text-decoration:none;color:var(--ink);font-weight:700;font-size:13px;padding:7px 2px;border-radius:999px}
+.seg a[aria-current="page"]{background:var(--royal);color:var(--royal-ink)}
+
+/* Coach + business dashboards */
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--link,var(--royal));font-weight:800;margin:22px 0 4px}
+.goal{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin:12px 0}
+.goal .bar{height:12px;border-radius:99px;background:var(--chip);overflow:hidden;margin:10px 0 6px}
+.goal .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c-main),var(--c-acc));border-radius:99px}
+.board .row{cursor:default;grid-template-columns:30px 1fr auto;gap:12px}
+.board .row:hover{background:none}
+.rank{font-family:var(--display);font-weight:800;font-size:20px;color:var(--muted);text-align:center}
+.board .mini{height:6px;border-radius:99px;background:var(--chip);margin-top:6px;overflow:hidden}
+.board .mini i{display:block;height:100%;background:var(--royal);border-radius:99px}
+.board .cnt{text-align:right}
+.board .cnt b{display:block;font-size:20px;font-family:var(--display);font-weight:800}
+.copy{font-size:13px;font-weight:700;color:var(--link,var(--royal));background:var(--chip);border:0;border-radius:999px;padding:6px 12px;cursor:pointer;margin-top:8px}
+.biz-head{display:flex;align-items:center;gap:14px;margin:18px 0 6px}
+.biz-head .logo{width:58px;height:58px;font-size:20px;flex:none}
+.youbadge{display:inline-block;font-size:12px;font-weight:800;background:var(--royal);color:var(--royal-ink);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+/* Schedule */
+.nextup{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin:14px 0 4px}
+.dateblk{border-radius:14px;background:var(--royal);color:var(--royal-ink);text-align:center;padding:8px 0;line-height:1.05}
+.dateblk span{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.dateblk b{display:block;font-family:var(--display);font-weight:800;font-size:26px}
+.dateblk.past{background:var(--chip);color:var(--muted)}
+.nextup .when{font-size:13px;font-weight:800;color:var(--link,var(--royal));text-transform:uppercase;letter-spacing:.05em}
+.nextup .opp{font-weight:800;font-size:18px;line-height:1.2;margin:2px 0}
+.ev{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;font:inherit;color:inherit}
+.ev:first-child{border-top:0}
+.ev .dateblk b{font-size:20px}
+.res{font-weight:800;font-size:14px}
+.res.w{color:#15803D}.res.l{color:#B91C1C}
+.csvbox{background:var(--chip);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;margin:10px 0}
+.csvbox code{font-size:12px;word-break:break-word}
+/* Team branding */
+.tlogo{width:34px;height:34px;object-fit:contain;flex:none}
+.hero{display:block;width:100%;aspect-ratio:1120/600;object-fit:cover;border-radius:22px;margin:16px 0 4px;background:var(--chip)}
+.hero-slot{display:grid;place-items:center;gap:6px;text-align:center;width:100%;aspect-ratio:1120/600;border:1.5px dashed var(--line);border-radius:22px;margin:16px 0 4px;color:var(--muted);background:var(--surface);font-weight:700;font-size:14px;padding:16px}
+.brandgrid{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;margin:10px 0 6px}
+.btile{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.btile .pv{display:grid;place-items:center;height:86px;border-radius:12px;background:var(--chip);margin-bottom:10px;overflow:hidden;color:var(--muted);font-size:13px;font-weight:700}
+.btile .pv img{max-width:100%;max-height:100%;object-fit:contain}
+.btile .pv img.cover{width:100%;height:100%;object-fit:cover}
+.btile label{display:inline-block;cursor:pointer}
+.btile input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.mh img{width:26px;height:26px;object-fit:contain;background:#fff;border-radius:6px;padding:2px}
+/* Sponsors */
+.slot img{max-width:85%;object-fit:contain;display:block}
+.slot.big img{max-height:60px}
+.slots .slot img{max-height:40px}
+.slot.big.filled{height:88px}
+.slot.filled{border-style:solid;border-color:var(--line)}
+.pass-by img{height:24px;max-width:120px;object-fit:contain;background:#fff;border-radius:6px;padding:2px 6px}
+.sptile{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.sptile .pv{height:56px;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;color:#888;font-size:12px;font-weight:700}
+.sptile .pv img{max-width:90%;max-height:85%;object-fit:contain}
+.sptile input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+/* Wallet + email previews */
+.walletbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}
+.wbtn{display:flex;align-items:center;justify-content:center;gap:8px;background:#000;color:#fff;border:0;border-radius:12px;padding:11px 8px;font-weight:700;font-size:14px;cursor:pointer;line-height:1.15;text-align:left}
+.wbtn small{display:block;font-weight:500;font-size:11px;opacity:.85}
+.wcard{border-radius:16px;color:#fff;padding:16px 18px 18px;margin:6px 0 18px;background:linear-gradient(150deg,var(--c-dark),var(--c-main) 65%,var(--c-light));box-shadow:0 18px 36px -18px rgba(0,0,0,.6)}
+.wcard .wtop{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.wcard .wnum{font-family:var(--display);font-weight:800;font-size:54px;line-height:1;letter-spacing:-.04em;margin:18px 0 14px}
+.wcard .wf{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.wcard .wf span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;font-weight:700}
+.wcard .wf b{font-size:15px}
+.wcard .wopen{margin-top:16px;background:rgba(255,255,255,.16);border-radius:10px;padding:10px;text-align:center;font-weight:700;font-size:14px}
+.lock{background:linear-gradient(160deg,#1f2937,#111827);border-radius:20px;padding:22px 14px 16px;margin:4px 0 8px}
+.lock .ltime{color:#fff;text-align:center;font-family:var(--display);font-weight:800;font-size:44px;line-height:1;margin-bottom:16px}
+.notif{display:grid;grid-template-columns:34px 1fr;gap:10px;background:rgba(255,255,255,.88);color:#111;border-radius:16px;padding:11px 12px;font-size:14px;line-height:1.3}
+.notif i{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--c-dark),var(--c-main));display:block}
+.notif .nh{display:flex;justify-content:space-between;font-size:12px;color:#555;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.mailmeta{font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px;line-height:1.6}
+.mailmeta b{color:var(--ink)}
+.mail{background:#fff;color:#1f2937;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;font-size:15px;line-height:1.5;color-scheme:light}
+.mail .mh{background:var(--c-main);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:10px;font-weight:700}
+.mail .mb{padding:18px}
+.mail h4{font-family:var(--display);font-size:22px;line-height:1.15;margin:0 0 10px;color:#111827}
+.mail table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:14px}
+.mail td{padding:8px 0;border-bottom:1px solid #f1f1f1}
+.mail td:last-child{text-align:right;font-weight:700}
+.mail .mbtn{display:block;text-align:center;background:var(--c-main);color:#fff;border-radius:999px;padding:12px;font-weight:700;text-decoration:none;margin:4px 0 14px}
+.mail .mf{background:#f9fafb;color:#6b7280;font-size:12px;padding:12px 18px;text-align:center}
+.supporting{background:var(--chip);border-radius:14px;padding:10px 14px;font-weight:700;font-size:15px;margin:0 0 14px}
+
+@media (prefers-reduced-motion: reduce){
+  .welcome{animation:none}
+  .redeem::before,.redeem .check,.sheet{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="tabs" aria-label="Main"><div class="in">
+  <a href="#offers" id="tab-offers"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V5a2 2 0 0 1 2-2h4l12 12-6 6L3 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Offers</a>
+  <a href="#pass" id="tab-pass"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M15 5v14"/></svg>My pass</a>
+</div></nav>
+<div id="layer"></div>
+
+<script>
+/* ---------- Which school is this? ---------- */
+const SCHOOL_IDS = ["tigers","bison"];
+function detectSchool(){
+  const sub = location.hostname.split(".")[0].toLowerCase();
+  if(location.hostname.split(".").length>=3 && SCHOOL_IDS.includes(sub)) return sub;
+  const seg = (location.pathname.split("/").filter(Boolean)[0]||"").toLowerCase();
+  return SCHOOL_IDS.includes(seg) ? seg : null;
+}
+const SUBDOMAIN_MODE = location.hostname.split(".").length>=3 && SCHOOL_IDS.includes(location.hostname.split(".")[0].toLowerCase());
+function detectSport(){
+  const segs = location.pathname.split("/").filter(Boolean).map(x=>x.toLowerCase());
+  return (SUBDOMAIN_MODE ? segs[0] : segs[1]) || null;
+}
+// Links shared before schools and sports existed belong to Tigers football
+if(!detectSchool() && new URLSearchParams(location.search).get("player")) location.replace("/tigers/football"+location.search+location.hash);
+const SCHOOL = detectSchool();
+let SCHOOL_FULL = "Dundy County-Stratton Tigers Football";
+let ORG = "DCS Tigers Football";
+const PRICE = 25;
+let TEAMS = [];
+let BASE_OFFERS = [
+  {id:"marios",biz:"Mario’s Brick Oven",deal:"$5 off any large pizza",cat:"Food",limit:"monthly",value:5,color:"#C2410C",fine:"Dine-in or pickup. Can’t be combined with other offers.",addr:"214 Main St"},
+  {id:"sunrise",biz:"Sunrise Coffee Co.",deal:"Free pastry with any drink",cat:"Food",limit:"monthly",value:4,color:"#7C4A2D",fine:"One pastry per visit. Any size drink.",addr:"9 Depot Square"},
+  {id:"elsol",biz:"Taqueria El Sol",deal:"Free chips & queso with any entrée",cat:"Food",limit:"unlimited",value:6,color:"#B91C1C",fine:"Dine-in only.",addr:"77 River Rd"},
+  {id:"scoops",biz:"Scoops Creamery",deal:"Buy one cone, get one free",cat:"Food",limit:"monthly",value:4,color:"#BE185D",fine:"Equal or lesser value. Seasonal hours.",addr:"5 Lake Ave"},
+  {id:"bowl",biz:"Lakeside Lanes",deal:"Free shoe rental for up to 4",cat:"Fun",limit:"monthly",value:16,color:"#6D28D9",fine:"Valid with paid game. Not on league nights.",addr:"1200 Shoreline Dr"},
+  {id:"cinema",biz:"Main Street Cinema",deal:"$3 off any movie ticket",cat:"Fun",limit:"unlimited",value:3,color:"#1E40AF",fine:"One ticket per visit.",addr:"140 Main St"},
+  {id:"shack",biz:"The Sport Shack",deal:"20% off cleats, gloves & bats",cat:"Shopping",limit:"once",value:15,color:"#047857",fine:"Full-price items only.",addr:"3 Commerce Pkwy"},
+  {id:"hardware",biz:"Pinecrest Hardware",deal:"15% off one item",cat:"Shopping",limit:"once",value:8,color:"#B45309",fine:"Excludes power tools and gift cards.",addr:"60 Pinecrest Blvd"},
+  {id:"bloom",biz:"Bloom Florist",deal:"10% off any arrangement",cat:"Shopping",limit:"once",value:6,color:"#9D174D",fine:"In-store orders only.",addr:"22 Elm St"},
+  {id:"wash",biz:"Glow Car Wash",deal:"$10 off the Ultimate wash",cat:"Services",limit:"once",value:10,color:"#0E7490",fine:"Can’t be combined with memberships.",addr:"880 Route 9"},
+  {id:"cuts",biz:"Fresh Cuts Barbershop",deal:"$5 off any haircut",cat:"Services",limit:"monthly",value:5,color:"#334155",fine:"Walk-ins and appointments.",addr:"31 Oak St"}
+];
+const LIMIT = {once:"One time",monthly:"Once a month",unlimited:"Every visit"};
+const GENEROSITY = {once:0,monthly:1,unlimited:2};
+const NEW_COLORS = ["#0F766E","#A16207","#7E22CE","#BE123C","#15803D","#1D4ED8"];
+let SEED_PENDING = [
+  {pid:"p1",type:"change",offerId:"bowl",ts:Date.now()-5*3600e3,proposed:{deal:"Free shoe rental for up to 2",limit:"monthly"}}
+];
+let SEED_DEALS = [
+  {id:"d1",bizId:"marios",deal:"Free 2-liter with any family meal",limit:"monthly",fine:"Dine-in or pickup.",value:3,sports:["football"],status:"live"},
+  {id:"d2",bizId:"scoops",deal:"Free sundae the day after a home win",limit:"unlimited",fine:"Show your pass the day after any home win.",value:5,sports:["volleyball","boys-basketball","girls-basketball"],status:"live"},
+  {id:"d3",bizId:"sunrise",deal:"Free hot chocolate on home game days",limit:"unlimited",fine:"Any home game day.",value:3,sports:"all",status:"pending",ts:Date.now()-3*3600e3}
+];
+let SEED_ADDED = [
+  {id:"prairie",biz:"Prairie Rose Bakery",cat:"Food",addr:"712 Chief St",owner:"Linda Weers",contact:"(308) 555-0177",color:"#A16207",value:4,
+   contract:{file:"Prairie-Rose-partner-agreement.pdf",level:"Community MVP",ends:"2027-08-31"},status:"submitted",submitted:Date.now()-26*3600e3,
+   deal:"Free cookie with any coffee",limit:"monthly",fine:"One cookie per visit."},
+  {id:"flowers",biz:"Benkelman Flower Shop",cat:"Shopping",addr:"505 Chief St",owner:"Rachel Fries",contact:"rachel@benkelmanflowers.example",color:"#0F766E",value:5,
+   contract:{file:"Flower-Shop-agreement.pdf",level:"Community MVP",ends:"2027-08-31"},status:"invited",invited:Date.now()-2*86400e3}
+];
+const H = (d,h)=>Date.now()-d*86400e3-h*3600e3;
+let SEED_HOLDERS = [
+  {passNo:"214",name:"Megan Schultz",email:"megan.schultz@example.com",team:"Football · Sample Player #22",member:{name:"Kyle Schultz",status:"active"},log:[],
+   redemptions:[{offerId:"marios",ts:H(0,2.2),by:"Kyle Schultz"},{offerId:"sunrise",ts:H(4,1),by:"Megan Schultz"}]},
+  {passNo:"187",name:"Tyler Harsh",email:"tharsh@example.com",team:"Football · Sample Player #7",member:null,log:[],
+   redemptions:[{offerId:"shack",ts:H(0,20),by:"Tyler Harsh"},{offerId:"marios",ts:H(1,2),by:"Tyler Harsh"}]},
+  {passNo:"342",name:"Ashley Kroeger",email:"ashleyk@example.com",team:"Volleyball · Team fund",member:null,log:[],
+   redemptions:[{offerId:"elsol",ts:H(1,7),by:"Ashley Kroeger"}]},
+  {passNo:"129",name:"Dan Novak",email:"dnovak@example.com",team:"Girls Basketball · Sample Player #13",member:{name:"Lori Novak",status:"active"},log:[],
+   redemptions:[{offerId:"cuts",ts:H(3,2),by:"Dan Novak"},{offerId:"bowl",ts:H(9,5),by:"Lori Novak"}]}
+];
+const LEVELS = ["Community MVP","Conference Partner","Presenting Partner"];
+let OWNERS = {marios:"Mario Rossi",sunrise:"Jen Haddix",elsol:"Luis Ortega",scoops:"Becky Lambert",bowl:"Gary Pfeifer",cinema:"Tom Weller",shack:"Brett Kunkel",hardware:"Dale Shaw",bloom:"Amy Kenney",wash:"Chris Odle",cuts:"Marcus Bell"};
+let ALLBIZ = [];
+let OFFERS = [];
+let ALLDEALS = [];
+function rebuildOffers(){
+  const added = (state.added||[]);
+  const today = new Date().toISOString().slice(0,10);
+  ALLBIZ = [...BASE_OFFERS.map(o=>Object.assign({status:"live",owner:OWNERS[o.id]},o)), ...added].map(o=>{ const x = Object.assign({}, o, (state.edits||{})[o.id]||{}); if(x.paused && x.paused<=today) x.paused = null; return x; });
+  ALLDEALS = [];
+  ALLBIZ.forEach(b=>{
+    ALLDEALS.push(Object.assign({}, b, {bizId:b.id, primary:true, sports:b.sports||"all"}));
+    (state.deals||[]).filter(d=>d.bizId===b.id).forEach(d=>ALLDEALS.push(Object.assign({}, b, d, {id:d.id, bizId:b.id, primary:false, sports:d.sports||"all", dealStatus:d.status})));
+  });
+  OFFERS = ALLDEALS.filter(o=>o.status==="live" && (o.primary || o.dealStatus==="live"));
+  if(!ALLBIZ.find(o=>o.id===ui.biz)) ui.biz = OFFERS[0].id;
+}
+function dealById(id){ return ALLDEALS.find(x=>x.id===id); }
+function availFor(o, sid){ return !sid || !o.sports || o.sports==="all" || o.sports.includes(sid); }
+function fanSportId(){ if(state.purchased){ const sp = sportOf(state.team||""); if(sp) return sp.id; } return SPORT ? SPORT.id : null; }
+function fanOffers(){ const sid = fanSportId(); return OFFERS.filter(o=>availFor(o,sid)); }
+function bizNames(list){ return [...new Set(list.map(o=>o.biz))]; }
+function teamsText(o){ return !o.sports || o.sports==="all" ? "All teams" : o.sports.map(id=>(SPORTS.find(x=>x.id===id)||{}).name).filter(Boolean).join(", "); }
+function clean(v){ return String(v||"").replace(/[<>]/g,"").trim(); }
+const CATS = ["All","Food","Fun","Shopping","Services"];
+let KEY = "hfa-demo-v4-tigers";
+
+/* Demo numbers for the coach and business views */
+let SALES = {};
+let BIZSTATS = {marios:[19,71],sunrise:[24,88],elsol:[31,102],scoops:[12,40],bowl:[8,27],cinema:[15,49],shack:[6,21],hardware:[9,30],bloom:[4,13],wash:[7,26],cuts:[11,38]};
+
+/* ---------- School settings ---------- */
+const SCHOOLS = {
+  tigers:{name:"Dundy County-Stratton", mascot:"Tigers", short:"DCS Tigers", town:"Benkelman", path:"/tigers",
+    sports:[
+      {id:"football",coach:"Dan Weber",name:"Football",icon:"🏈",goal:150,fund:14,players:[[7,23],[12,17],[22,31],[54,9]]},
+      {id:"volleyball",coach:"Kara Lutz",name:"Volleyball",icon:"🏐",goal:80,fund:6,players:[[2,12],[9,18],[11,9],[15,14]]},
+      {id:"boys-basketball",coach:"Tom Fritzler",name:"Boys Basketball",icon:"🏀",goal:80,fund:5,players:[[3,11],[10,15],[24,8]]},
+      {id:"girls-basketball",coach:"Jill Hansen",name:"Girls Basketball",icon:"🏀",goal:80,fund:7,players:[[4,9],[13,16],[21,12]]},
+      {id:"track",coach:"Rob Kuhlman",name:"Track & Field",icon:"🏃",goal:60,fund:4,players:[[5,10],[8,7]]}
+    ],
+    colors:{dark:"#13214A",main:"#7A1E2C",light:"#2F3237",acc:"#C9A227",acc2:"#E0B53E",star:"#E0B53E",ink2:"#0A1228"},
+    neutrals:{light:{bg:"#F3F4F7",surface:"#FFFFFF",ink:"#111A33",muted:"#4B5368",line:"#E3E6EC",chip:"#E8EAF0"},
+              dark:{bg:"#0A1228",surface:"#121C36",ink:"#F3F5FA",muted:"#A3ACC2",line:"#243050",chip:"#1B2643"}}},
+  bison:{name:"McCook", mascot:"Bison", short:"McCook Bison", town:"McCook", path:"/bison",
+    sports:[
+      {id:"football",coach:"Matt Ricketts",name:"Football",icon:"🏈",goal:200,fund:15,players:[[3,28],[21,19],[44,22]]},
+      {id:"volleyball",coach:"Erin Polk",name:"Volleyball",icon:"🏐",goal:100,fund:9,players:[[8,34],[12,11],[17,15]]},
+      {id:"boys-basketball",coach:"Steve Cramer",name:"Boys Basketball",icon:"🏀",goal:100,fund:6,players:[[5,16],[23,13]]},
+      {id:"girls-basketball",coach:"Amy Dietz",name:"Girls Basketball",icon:"🏀",goal:100,fund:7,players:[[2,18],[14,10]]},
+      {id:"wrestling",coach:"Josh Peck",name:"Wrestling",icon:"🤼",goal:60,fund:3,players:[[14,12],[31,9]]},
+      {id:"track",coach:"Lisa Vrbas",name:"Track & Field",icon:"🏃",goal:80,fund:5,players:[[6,11],[19,8]]}
+    ],
+    colors:{dark:"#0B0B0C",main:"#CC0022",light:"#2A2A2E",acc:"#3F3F46",acc2:"#E3263F",star:"#FFFFFF",ink2:"#FFFFFF"},
+    neutrals:{light:{bg:"#F4F4F5",surface:"#FFFFFF",ink:"#0B0B0C",muted:"#52525B",line:"#E4E4E7",chip:"#EBEBED"},
+              dark:{bg:"#0B0B0C",surface:"#18181B",ink:"#FAFAFA",muted:"#A1A1AA",line:"#2A2A2E",chip:"#232326"}}}
+};
+if(SCHOOL==="bison"){
+  BASE_OFFERS = [
+    {id:"diner",biz:"Norris Ave Diner",deal:"Free coffee with any breakfast",cat:"Food",limit:"monthly",value:3,color:"#9A3412",fine:"Dine-in only. Breakfast served until 11 am.",addr:"210 Norris Ave"},
+    {id:"pizza",biz:"Red Willow Pizza Co.",deal:"$5 off any large pizza",cat:"Food",limit:"monthly",value:5,color:"#B91C1C",fine:"Dine-in or pickup.",addr:"118 W B St"},
+    {id:"bean",biz:"Bison Bean Coffee",deal:"Second drink half off",cat:"Food",limit:"unlimited",value:3,color:"#78350F",fine:"Equal or lesser value.",addr:"402 Norris Ave"},
+    {id:"lanes",biz:"Frontier Lanes",deal:"One free game per visit",cat:"Fun",limit:"unlimited",value:5,color:"#6D28D9",fine:"Shoe rental not included.",addr:"1501 W 5th St"},
+    {id:"cinema",biz:"Prairie Cinema 4",deal:"$2 off any movie ticket",cat:"Fun",limit:"unlimited",value:2,color:"#1E3A8A",fine:"One ticket per visit.",addr:"220 Norris Ave"},
+    {id:"outfit",biz:"High Plains Outfitters",deal:"20% off one item",cat:"Shopping",limit:"once",value:15,color:"#166534",fine:"Full-price items only.",addr:"1209 E 11th St"},
+    {id:"hardware",biz:"Heritage Hardware",deal:"10% off your purchase",cat:"Shopping",limit:"once",value:8,color:"#B45309",fine:"Excludes power tools and gift cards.",addr:"906 W 1st St"},
+    {id:"wash",biz:"Sparkle Express Wash",deal:"$8 off the top wash",cat:"Services",limit:"once",value:8,color:"#0E7490",fine:"Can’t be combined with memberships.",addr:"1810 E 11th St"},
+    {id:"barber",biz:"Main Street Barber Co.",deal:"$5 off any haircut",cat:"Services",limit:"monthly",value:5,color:"#334155",fine:"Walk-ins and appointments.",addr:"305 Norris Ave"}
+  ];
+  OWNERS = {diner:"Carol Hinz",pizza:"Nick Bauer",bean:"Tasha Molcyk",lanes:"Ron Sis",cinema:"Pete Garcia",outfit:"Jared Hoyt",hardware:"Bill Stamm",wash:"Kelsey Ruff",barber:"Andre Collins"};
+  SEED_PENDING = [{pid:"p1",type:"change",offerId:"lanes",ts:Date.now()-7*3600e3,proposed:{deal:"One free game per month",limit:"monthly"}}];
+  SEED_DEALS = [
+    {id:"d1",bizId:"pizza",deal:"Team night: 15% off your whole order",limit:"monthly",fine:"Dine-in only.",value:6,sports:["volleyball"],status:"live"},
+    {id:"d2",bizId:"bean",deal:"Free cookie with any drink after practice",limit:"unlimited",fine:"Weekdays after 3 pm.",value:2,sports:["wrestling","track"],status:"live"},
+    {id:"d3",bizId:"diner",deal:"Free pancake stack on Saturday mornings",limit:"monthly",fine:"Saturdays before 11 am.",value:6,sports:"all",status:"pending",ts:Date.now()-4*3600e3}
+  ];
+  SEED_ADDED = [
+    {id:"smoke",biz:"Sandhills Smokehouse",cat:"Food",addr:"1102 W B St",owner:"Dustin Kaiser",contact:"(308) 555-0193",color:"#7C2D12",value:4,
+     contract:{file:"Smokehouse-partner-agreement.pdf",level:"Conference Partner",ends:"2027-08-31"},status:"submitted",submitted:Date.now()-20*3600e3,
+     deal:"Free side with any plate",limit:"monthly",fine:"Dine-in or carryout."},
+    {id:"floral",biz:"McCook Floral",cat:"Shopping",addr:"315 Norris Ave",owner:"Janet Ochsner",contact:"janet@mccookfloral.example",color:"#9D174D",value:5,
+     contract:{file:"McCook-Floral-agreement.pdf",level:"Community MVP",ends:"2027-08-31"},status:"invited",invited:Date.now()-3*86400e3}
+  ];
+  SEED_HOLDERS = [
+    {passNo:"318",name:"Brooke Wilkinson",email:"brooke.w@example.com",team:"Volleyball · Sample Player #8",member:{name:"Cody Wilkinson",status:"active"},log:[],
+     redemptions:[{offerId:"pizza",ts:H(0,3),by:"Cody Wilkinson"},{offerId:"bean",ts:H(2,1),by:"Brooke Wilkinson"}]},
+    {passNo:"244",name:"Ryan Pankonin",email:"rpankonin@example.com",team:"Football · Sample Player #21",member:null,log:[],
+     redemptions:[{offerId:"outfit",ts:H(0,22),by:"Ryan Pankonin"}]},
+    {passNo:"157",name:"Kari Schlake",email:"karis@example.com",team:"Track & Field · Team fund",member:null,log:[],
+     redemptions:[{offerId:"diner",ts:H(1,4),by:"Kari Schlake"},{offerId:"wash",ts:H(6,2),by:"Kari Schlake"}]}
+  ];
+  BIZSTATS = {diner:[27,96],pizza:[22,81],bean:[41,150],lanes:[11,37],cinema:[18,62],outfit:[7,24],hardware:[10,33],wash:[9,30],barber:[14,47]};
+  KEY = "hfa-demo-v4-bison";
+}
+/* ---------- Sports within the school ---------- */
+const SC = SCHOOL ? SCHOOLS[SCHOOL] : SCHOOLS.tigers;
+const SPORTS = SC.sports;
+const fundLabel = sp => `${sp.name} · Team fund`;
+const playerLabel = (sp,p) => `${sp.name} · ${p.name} #${p.num}`;
+function rosterOf(sp){
+  state.roster = state.roster || {};
+  if(!state.roster[sp.id]) state.roster[sp.id] = sp.players.map(([n,c])=>({id:"p"+n, num:String(n), name:"Sample Player", sold:c}));
+  return state.roster[sp.id];
+}
+function rebuildTeams(){
+  TEAMS.length = 0; Object.keys(SALES).forEach(k=>delete SALES[k]);
+  SPORTS.forEach(sp=>{ TEAMS.push(fundLabel(sp)); SALES[fundLabel(sp)] = sp.fund + ((state.fundExtra||{})[sp.id]||0);
+    rosterOf(sp).slice().sort((a,b)=>(+a.num)-(+b.num)).forEach(p=>{ TEAMS.push(playerLabel(sp,p)); SALES[playerLabel(sp,p)] = p.sold||0; }); });
+}
+let SPORT = SCHOOL ? SPORTS.find(x=>x.id===detectSport()) || null : null;
+// A player link without a sport (from before sports existed) goes to the first sport
+if(SCHOOL && !SPORT && new URLSearchParams(location.search).get("player")) location.replace(sportPath(SPORTS[0].id)+location.search+location.hash);
+function sportPath(id){ return (SUBDOMAIN_MODE ? "/" : `/${SCHOOL}/`) + (id||""); }
+function sportOf(t){ return SPORTS.find(x=>t.startsWith(x.name+" · ")); }
+function shortLabel(t){ return SPORT ? t.split(" · ").slice(1).join(" · ") : t; }
+function coachOf(sp){ return Object.assign({name:"Coach "+sp.coach, contact:sp.coach.split(" ")[0].toLowerCase()+"@example.com"}, (state.coaches||{})[sp.id]||{}); }
+const sportTeams = sp => TEAMS.filter(t=>t.startsWith(sp.name+" · "));
+ORG = SPORT ? `${SC.short} ${SPORT.name}` : SC.short;
+SCHOOL_FULL = SPORT ? `${SC.name} ${SC.mascot} ${SPORT.name}` : `${SC.name} ${SC.mascot} Athletics`;
+let GOAL = SPORT ? SPORT.goal : SPORTS.reduce((a,x)=>a+x.goal,0);
+
+/* ---------- Theme colors (school defaults, with school-wide and per-team overrides) ---------- */
+function hexRGB(h){ h = h.replace("#",""); if(h.length===3) h = h.split("").map(x=>x+x).join(""); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); }
+function rgbHex(a){ return "#"+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join(""); }
+function mixHex(a,b,t){ const x = hexRGB(a), y = hexRGB(b); return rgbHex(x.map((v,i)=>v+(y[i]-v)*t)); }
+function lum(h){ const c = hexRGB(h).map(v=>{ v/=255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); }); return .2126*c[0]+.7152*c[1]+.0722*c[2]; }
+function inkOn(h){ return lum(h) > .4 ? "#111111" : "#FFFFFF"; }
+function schoolTheme(id){ const c = SCHOOLS[id||SCHOOL].colors; return {primary:c.main, secondary:c.dark, neutral:c.light, accent:c.acc}; }
+function themeFor(scope){ const t = (typeof state!=="undefined" && state.theme) || {};
+  return Object.assign({}, schoolTheme(), t.school||{}, scope && scope!=="school" ? (t[scope]||{}) : {}); }
+function setThemeVars(th){
+  const st = document.documentElement.style, c = SCHOOLS[SCHOOL].colors, base = schoolTheme();
+  const same = th.primary===base.primary && th.secondary===base.secondary && th.neutral===base.neutral && th.accent===base.accent;
+  const acc2 = same ? c.acc2 : mixHex(th.accent,"#ffffff",.22);
+  st.setProperty("--c-dark",th.secondary); st.setProperty("--c-main",th.primary); st.setProperty("--c-light",th.neutral);
+  st.setProperty("--c-acc",th.accent); st.setProperty("--c-acc2",acc2);
+  st.setProperty("--c-star", same && c.star ? c.star : acc2);
+  st.setProperty("--c-ink1", inkOn(th.primary));
+  if(lum(th.primary) > .4) st.setProperty("--link", lum(th.secondary) < .4 ? th.secondary : "#111111"); else st.removeProperty("--link");
+  st.setProperty("--c-ink2", same && c.ink2 ? c.ink2 : inkOn(acc2));
+}
+if(SCHOOL){ const c = SCHOOLS[SCHOOL].colors, st = document.documentElement.style;
+  st.setProperty("--c-dark",c.dark); st.setProperty("--c-main",c.main); st.setProperty("--c-light",c.light); st.setProperty("--c-acc",c.acc); st.setProperty("--c-acc2",c.acc2);
+  if(c.star) st.setProperty("--c-star",c.star);
+  if(c.ink2) st.setProperty("--c-ink2",c.ink2);
+  const nt = SCHOOLS[SCHOOL].neutrals;
+  if(nt){ const v = o=>`--bg:${o.bg};--surface:${o.surface};--ink:${o.ink};--muted:${o.muted};--line:${o.line};--chip:${o.chip};`;
+    const el = document.createElement("style");
+    el.textContent = `:root{${v(nt.light)}} @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${v(nt.dark)}}} :root[data-theme="dark"]{${v(nt.dark)}}`;
+    document.head.appendChild(el); }
+  document.title = `Home Field Advantage – ${SCHOOLS[SCHOOL].name} ${SCHOOLS[SCHOOL].mascot}${SPORT?" "+SPORT.name:""}`;
+}
+
+let state = load();
+rebuildTeams();
+if(SCHOOL) setThemeVars(themeFor(SPORT ? SPORT.id : "school"));
+let ui = {view:"pass", cat:"All", q:"", team:SPORT ? sportTeams(SPORT)[0] : TEAMS[0], biz:BASE_OFFERS[0].id, fromLink:false};
+(function(){
+  const p = new URLSearchParams(location.search).get("player");
+  if(!p) return;
+  const t = (SPORT ? sportTeams(SPORT) : TEAMS).find(x=>x.endsWith("#"+p));
+  if(t){ ui.team = t; ui.fromLink = true; }
+})();
+let clockTimer = null;
+rebuildOffers();
+
+function load(){
+  load.blank = ()=>({purchased:false,name:"",email:"",team:"",passNo:"",redemptions:[],member:null,changesUsed:0,edits:{},added:JSON.parse(JSON.stringify(SEED_ADDED)),pending:JSON.parse(JSON.stringify(SEED_PENDING)),holders:JSON.parse(JSON.stringify(SEED_HOLDERS)),selfLog:[],brand:{},coaches:{},roster:null,schedule:null,ical:{},theme:{},sponsors:{presenting:{},partners:[]},deals:JSON.parse(JSON.stringify(SEED_DEALS))});
+  const blank = {purchased:false,name:"",email:"",team:"",passNo:"",redemptions:[],member:null,changesUsed:0,edits:{},added:JSON.parse(JSON.stringify(SEED_ADDED)),pending:JSON.parse(JSON.stringify(SEED_PENDING)),holders:JSON.parse(JSON.stringify(SEED_HOLDERS)),selfLog:[],brand:{},coaches:{},roster:null,schedule:null,ical:{},theme:{},sponsors:{presenting:{},partners:[]},deals:JSON.parse(JSON.stringify(SEED_DEALS))};
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); return s ? Object.assign(blank,s) : blank; }catch(e){ return blank; }
+}
+function save(){ rebuildOffers(); try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function initials(b){ return b.replace(/^The /,"").split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase(); }
+function fmtDay(d){ return d.toLocaleDateString("en-US",{month:"short",day:"numeric"}); }
+function logo(o){ return `<span class="logo" style="background:${o.color}" aria-hidden="true">${initials(o.biz)}</span>`; }
+
+function status(o){
+  if(o.paused) return {ok:false, paused:true, msg:`Paused by ${o.biz} until ${fmtDay(new Date(o.paused+"T12:00"))}.`, short:"Paused"};
+  if(!state.purchased) return {ok:false, locked:true};
+  const mine = state.redemptions.filter(r=>r.offerId===o.id);
+  if(o.limit==="once" && mine.length){
+    return {ok:false, msg:`Used ${fmtDay(new Date(mine[mine.length-1].ts))}`};
+  }
+  if(o.limit==="monthly"){
+    const now = new Date();
+    const hit = mine.find(r=>{const d=new Date(r.ts); return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();});
+    if(hit){
+      const next = new Date(now.getFullYear(), now.getMonth()+1, 1);
+      return {ok:false, msg:`Used ${fmtDay(new Date(hit.ts))}. Available again ${fmtDay(next)}.`, short:`Back ${fmtDay(next)}`};
+    }
+  }
+  return {ok:true};
+}
+
+function passCard(sample){
+  const num = sample ? "00" : state.passNo;
+  const name = sample ? "Your name" : esc(state.name);
+  const team = sample ? "Team you support" : esc(state.team);
+  return `<div class="pass${sample?" sample":""}" role="img" aria-label="${sample?"Sample pass":"Advantage Pass number "+num+" for "+name}">
+    <div class="pass-top"><span>Advantage Pass</span><span>2026–27</span></div>
+    <div class="pass-num"><span class="no">No.</span>${num}</div>
+    <div class="pass-who"><strong>${name}${!sample&&state.member&&state.member.status==="active"?` + ${esc(state.member.name.split(" ")[0])}`:""}</strong><span>${team}</span></div>
+    <div class="pass-by">Presented by ${SP().presenting.logo ? `<img src="${SP().presenting.logo}" alt="${esc(SP().presenting.name||"Presenting partner")}">` : SP().presenting.name ? `<b>${esc(SP().presenting.name)}</b>` : `<span>Your logo here</span>`}</div>
+  </div>`;
+}
+
+const SHIELD = `<svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1 28 6v10c0 8-5.5 14-13 17C7.5 30 2 24 2 16V6z" style="fill:var(--c-main);stroke:var(--c-acc)" stroke-width="1.5"/><path d="M15 9l2.3 4.7 5.2.8-3.8 3.6.9 5.1L15 20.8l-4.6 2.4.9-5.1-3.8-3.6 5.2-.8z" style="fill:var(--c-star,var(--c-acc2))"/></svg>`;
+function BR(){ const b = state.brand||{}, sc = b.school||{}, sp = (SPORT && b[SPORT.id])||{}; return {logo:sp.logo||sc.logo, photo:sp.photo||sc.photo}; }
+function brandTarget(scope){ const id = scope || (SPORT ? SPORT.id : "school"); state.brand[id] = state.brand[id]||{}; return state.brand[id]; }
+function header(){ const L = SCHOOL && BR().logo; return `<div class="top">${L?`<img class="tlogo" src="${L}" alt="">`:SHIELD}${ORG}</div>`; }
+
+function SP(){ const s0 = (state.sponsors = state.sponsors || {presenting:{}, partners:[]}); s0.partners = s0.partners||[]; s0.presenting = s0.presenting||{}; return s0; }
+function partners(){
+  const sp = SP(), pr = sp.presenting, list = sp.partners.filter(p=>p.logo||p.name);
+  const box = (p, big)=>`<div class="slot${big?" big":""}${p.logo||p.name?" filled":""}">${p.logo?`<img src="${p.logo}" alt="${esc(p.name||"Partner")}">`:esc(p.name||(big?"Presenting Partner logo":"Partner logo"))}</div>`;
+  return `<section class="partners" aria-label="Platform Partners">
+    <p class="lbl">Presented by</p>
+    ${box(pr,true)}
+    <p class="lbl">Conference Partners</p>
+    <div class="slots">${(list.length ? list : [{},{},{}]).map(p=>box(p,false)).join("")}</div>
+  </section>`;
+}
+
+/* ---------- Welcome tour ---------- */
+const ICON = p => `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const SLIDES = [
+  {icon:ICON('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'), title:"Welcome to Home Field Advantage",
+   body:`A fundraising pass for ${ORG}. Buy one pass, save at local businesses all season, and every dollar backs the team.`},
+  {icon:ICON('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 16V8l3 5 3-5v8"/>'), title:"Join the Varsity Club",
+   body:"Buy your Advantage Pass right here. It lives on your phone with no app to download, and you’ll earn your varsity letter."},
+  {icon:ICON('<path d="M3 9V5a2 2 0 0 1 2-2h4l12 12-6 6L3 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>'), title:"Use your Perks",
+   body:"Browse deals from Community MVPs, the local businesses backing the team. At checkout, tap Redeem while the cashier watches."},
+  {icon:ICON('<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/>'), title:"Back your team",
+   body:"Choose the player who shared the pass with you so they get credit. Your support goes straight to the program."}
+];
+let wStep = 0;
+function renderWelcome(){
+  const s = SLIDES[wStep], last = wStep===SLIDES.length-1;
+  document.getElementById("layer").innerHTML = `<div class="scrim center" data-action="scrim"><div class="welcome" role="dialog" aria-modal="true" aria-labelledby="wt">
+    <div class="w-icon">${s.icon}</div>
+    <p class="w-step">Step ${wStep+1} of ${SLIDES.length}</p>
+    <h2 id="wt">${s.title}</h2>
+    <p class="w-body">${s.body}</p>
+    <div class="dots" aria-hidden="true">${SLIDES.map((_,i)=>`<i class="${i===wStep?"on":""}"></i>`).join("")}</div>
+    <div class="w-actions">
+      <button class="btn ghost" data-action="w-back">${wStep===0?"Skip":"Back"}</button>
+      <button class="btn" data-action="w-next">${last?"Get started":"Next"}</button>
+    </div></div></div>`;
+  document.querySelector('[data-action="w-next"]').focus();
+}
+
+/* ---------- Views ---------- */
+function sportStats(sp){ const s = teamSales(); const n = sportTeams(sp).reduce((a,t)=>a+(s[t]||0),0); return {n, raised:n*PRICE, pct:Math.min(100,Math.round(n/sp.goal*100))}; }
+function viewSportPicker(){
+  return `<div class="wrap">${header()}
+    ${BR().photo ? `<img class="hero" src="${BR().photo}" alt="${SC.name} ${SC.mascot}">` : ""}
+    <h1>Pick your team.</h1>
+    <p class="lede">Every Advantage Pass backs one ${SC.mascot} team and unlocks deals at ${bizNames(OFFERS).length} local businesses through Aug 31, 2027. Some deals are just for certain teams.</p>
+    <div class="list">${SPORTS.map(sp=>{ const st = sportStats(sp);
+      return `<a class="row" href="${sportPath(sp.id)}" style="text-decoration:none;color:inherit;grid-template-columns:46px 1fr auto">
+        <span class="logo" style="background:var(--chip);font-size:24px" aria-hidden="true">${sp.icon}</span>
+        <div><div class="deal">${sp.name}</div><div class="small">$${st.raised.toLocaleString()} raised · ${st.pct}% of goal</div>${(n=>n?`<div class="small" style="color:var(--link,var(--royal));font-weight:700">Next: ${evDate(n).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})} ${vsText(n)}</div>`:"")(nextEvent(sp))}
+          <div class="goal" style="padding:0;border:0;margin:6px 0 0;background:none"><div class="bar" style="margin:0;height:6px"><i style="width:${st.pct}%"></i></div></div></div>
+        <span class="small">›</span></a>`; }).join("")}</div>
+    <h3>Deals from</h3>
+    <div class="bizwrap">${bizNames(OFFERS).map(n=>`<span>${n}</span>`).join("")}</div>
+    ${partners()}
+  </div>`;
+}
+/* ---------- Schedule ---------- */
+const OPPONENTS = {
+  tigers:["Perkins County","Hitchcock County","Wallace","Maywood-Hayes Center","Southwest","Arapahoe","Medicine Valley","Wauneta-Palisade","Sutherland","Hayes Center"],
+  bison:["North Platte","Gothenburg","Lexington","Holdrege","Ogallala","Cozad","Sidney","Broken Bow","Minden","Kearney Catholic"]
+};
+const EV_TYPES = ["Game","Meet","Tournament","Scrimmage","Practice","Other"];
+function dstr(d){ const p = n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
+function seedSchedule(sp){
+  const opps = OPPONENTS[SCHOOL] || OPPONENTS.tigers; const out = [];
+  const meet = sp.id==="track" || sp.id==="wrestling";
+  const start = new Date(); start.setHours(12,0,0,0); start.setDate(start.getDate() - 21);
+  const want = meet ? 6 : 5; while(start.getDay()!==want) start.setDate(start.getDate()+1);
+  if(sp.id.includes("basketball")){ start.setDate(start.getDate() + (sp.id.startsWith("girls") ? -3 : 1)); }
+  for(let i=0;i<9;i++){
+    const d = new Date(start); d.setDate(start.getDate() + i*7);
+    const home = i%2===0, opp = opps[(i + sp.id.length) % opps.length];
+    const past = d < new Date(new Date().toDateString());
+    const ev = {id:"e"+i, date:dstr(d), time: meet ? "10:00" : "19:00", type: meet ? (i%3===2?"Tournament":"Meet") : "Game",
+      opponent: meet ? `${opp} Invitational` : opp, homeAway: meet ? (home?"Home":"Away") : (home?"Home":"Away"),
+      location: home ? `${SC.name} High School` : `${opp.replace(/ Invitational$/,"")}`, notes:"", result:""};
+    if(past) ev.result = meet ? ["1st of 8","3rd of 10","2nd of 6"][i%3] : (i%3===1 ? `L 14-21` : `W ${28+i*3}-${7+i*2}`);
+    out.push(ev);
+  }
+  return out;
+}
+function scheduleOf(sp){
+  state.schedule = state.schedule || {};
+  if(!state.schedule[sp.id]) state.schedule[sp.id] = seedSchedule(sp);
+  return state.schedule[sp.id].slice().sort((a,b)=>(a.date+(a.time||"99")).localeCompare(b.date+(b.time||"99")));
+}
+function evDate(e){ const [y,m,d] = e.date.split("-").map(Number); return new Date(y,m-1,d); }
+function fmtTime(t){ if(!t) return "Time TBA"; const m = /^(\d{1,2}):(\d{2})$/.exec(t); if(!m) return t; let h=+m[1]; const ap = h>=12?"PM":"AM"; h = h%12||12; return `${h}:${m[2]} ${ap}`; }
+function nextEvent(sp){ const today = new Date(new Date().toDateString()); return scheduleOf(sp).find(e=>evDate(e) >= today); }
+function untilText(e){ const today = new Date(new Date().toDateString()); const n = Math.round((evDate(e)-today)/86400e3);
+  return n===0 ? "Today" : n===1 ? "Tomorrow" : n<7 ? `This ${evDate(e).toLocaleDateString("en-US",{weekday:"long"})}` : `In ${n} days`; }
+function vsText(e){ return e.type==="Game"||e.type==="Scrimmage" ? `${e.homeAway==="Away"?"at":"vs."} ${esc(e.opponent)}` : esc(e.opponent); }
+function dateBlk(e, past){ const d = evDate(e); return `<div class="dateblk${past?" past":""}"><span>${d.toLocaleDateString("en-US",{month:"short"})}</span><b>${d.getDate()}</b><span>${d.toLocaleDateString("en-US",{weekday:"short"})}</span></div>`; }
+function nextUpCard(sp){
+  const e = nextEvent(sp);
+  if(!e) return `<div class="nextup" style="grid-template-columns:1fr"><div><div class="when">Schedule</div><div class="small">No upcoming events yet.</div>
+    ${scheduleOf(sp).length?`<button class="linkbtn" data-action="sched" style="padding:4px 0 0">See results</button>`:""}</div></div>`;
+  return `<div class="nextup">${dateBlk(e)}<div><div class="when">Next up · ${untilText(e)}</div><div class="opp">${vsText(e)}</div>
+    <div class="small">${fmtTime(e.time)} · ${e.homeAway}${e.location?` · ${esc(e.location)}`:""}</div>
+    <button class="linkbtn" data-action="sched" style="padding:4px 0 0">Full schedule</button></div></div>`;
+}
+function evRow(e, editable){
+  const past = evDate(e) < new Date(new Date().toDateString());
+  const r = e.result ? `<span class="res ${/^W/i.test(e.result)?"w":/^L/i.test(e.result)?"l":""}">${esc(e.result)}</span>` : (past?"":`<span class="small">${e.homeAway}</span>`);
+  const tag = editable ? "button" : "div";
+  return `<${tag} class="ev"${editable?` data-action="ev-edit" data-id="${e.id}"`:""}>${dateBlk(e,past)}<div><div class="deal">${vsText(e)}</div>
+    <div class="small">${fmtTime(e.time)}${e.location?` · ${esc(e.location)}`:""}${e.type!=="Game"?` · ${e.type}`:""}${e.notes?`<br>${esc(e.notes)}`:""}</div></div>${editable?`<span class="small">Edit</span>`:r}</${tag}>`;
+}
+function sheetSchedule(){
+  const all = scheduleOf(SPORT), today = new Date(new Date().toDateString());
+  const up = all.filter(e=>evDate(e)>=today), past = all.filter(e=>evDate(e)<today).reverse();
+  openSheet(`<h2 style="margin-top:0">${SC.mascot} ${SPORT.name} schedule</h2>
+    <h3 style="margin-top:4px">Upcoming</h3>
+    <div class="list">${up.map(e=>evRow(e)).join("") || `<div class="empty">No upcoming events.</div>`}</div>
+    ${past.length?`<h3>Results</h3><div class="list">${past.map(e=>evRow(e)).join("")}</div>`:""}
+    <button class="btn" data-action="close" style="margin-top:18px">Done</button>`);
+}
+
+/* ---------- Schedule editing (coach) ---------- */
+const CSV_COLS = ["date","time","opponent","home_away","location","event_type","result","notes"];
+function templateCSV(){
+  const sp = SPORT, ex = OPPONENTS[SCHOOL]||OPPONENTS.tigers, y = new Date().getFullYear()+1;
+  const fri = (mo,day,add)=>{ const d = new Date(y,mo-1,day); while(d.getDay()!==(add?6:5)) d.setDate(d.getDate()+1); return d; };
+  const f1 = fri(8,25), f2 = new Date(f1), f3 = new Date(f1); f2.setDate(f1.getDate()+7); f3.setDate(f1.getDate()+14);
+  const s1 = fri(3,10,1), s2 = new Date(s1), s3 = new Date(s1); s2.setDate(s1.getDate()+7); s3.setDate(s1.getDate()+21);
+  const meet = sp && (sp.id==="track"||sp.id==="wrestling");
+  const rows = [CSV_COLS.join(","),
+    meet ? `${dstr(s1)},10:00 AM,${ex[0]} Invitational,Away,${ex[0]} High School,Meet,,Bus leaves 7:30 AM`
+         : `${dstr(f1)},7:00 PM,${ex[0]},Home,${SC.name} High School,Game,,Senior night`,
+    meet ? `${dstr(s2)},9:00 AM,${SC.mascot} Invitational,Home,${SC.name} High School,Meet,,`
+         : `${dstr(f2)},7:00 PM,${ex[1]},Away,${ex[1]} High School,Game,,`,
+    meet ? `${dstr(s3)},TBA,District Meet,Neutral,"Ogallala, NE",Tournament,,Location to be confirmed`
+         : `${dstr(f3)},TBA,${ex[2]},Neutral,"North Platte, NE",Game,,Time to be announced`];
+  return rows.join("\r\n")+"\r\n";
+}
+function downloadTemplate(){
+  const url = URL.createObjectURL(new Blob([templateCSV()],{type:"text/csv"}));
+  const a = document.createElement("a"); a.href = url; a.download = `${SCHOOL}-${SPORT.id}-schedule-template.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+function parseCSV(text){
+  const rows = []; let row = [], f = "", q = false;
+  text = text.replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){ const c = text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){ f+='"'; i++; } else q = false; } else f += c; }
+    else if(c==='"') q = true; else if(c===","){ row.push(f); f=""; }
+    else if(c==="\n"||c==="\r"){ if(c==="\r"&&text[i+1]==="\n") i++; row.push(f); rows.push(row); row=[]; f=""; }
+    else f += c; }
+  if(f!==""||row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r=>r.some(x=>x.trim()!==""));
+}
+function normDate(v){
+  const r = normDate0(v); if(!r) return null;
+  const [y,m,d] = r.split("-").map(Number); const t = new Date(y,m-1,d);
+  return (t.getFullYear()===y && t.getMonth()===m-1 && t.getDate()===d) ? r : null;
+}
+function normDate0(v){
+  v = v.trim(); let m;
+  if((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v))) return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+  if((m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(v))){ const y = m[3].length===2 ? "20"+m[3] : m[3]; return `${y}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`; }
+  return null;
+}
+function normTime(v){
+  v = (v||"").trim(); if(!v || /^tba|tbd$/i.test(v)) return ""; let m;
+  if((m = /^(\d{1,2}):(\d{2})\s*([ap])\.?m?\.?$/i.exec(v))){ let h = +m[1]%12; if(/p/i.test(m[3])) h += 12; return `${String(h).padStart(2,"0")}:${m[2]}`; }
+  if((m = /^(\d{1,2})\s*([ap])\.?m?\.?$/i.exec(v))){ let h = +m[1]%12; if(/p/i.test(m[2])) h += 12; return `${String(h).padStart(2,"0")}:00`; }
+  if((m = /^(\d{1,2}):(\d{2})$/.exec(v))) return `${m[1].padStart(2,"0")}:${m[2]}`;
+  return null;
+}
+function importCSV(text){
+  const rows = parseCSV(text); if(!rows.length) return {events:[], errors:["The file is empty."]};
+  const head = rows[0].map(h=>h.trim().toLowerCase().replace(/[\s\/-]+/g,"_"));
+  const ix = k=>head.indexOf(k);
+  if(ix("date")<0 || ix("opponent")<0) return {events:[], errors:["The first row needs column headings. At least “date” and “opponent” are required. Use the template."]};
+  const events = [], errors = [];
+  rows.slice(1).forEach((r,n)=>{ const g = k=>ix(k)>=0 ? (r[ix(k)]||"").trim() : "";
+    const line = n+2, date = normDate(g("date")), time = normTime(g("time")), opp = clean(g("opponent"));
+    if(!date) return errors.push(`Row ${line}: date “${g("date")||"blank"}” isn’t a date. Use 2027-08-28 or 8/28/2027.`);
+    if(!opp) return errors.push(`Row ${line}: opponent or event name is missing.`);
+    if(time===null) return errors.push(`Row ${line}: time “${g("time")}” isn’t a time. Use 7:00 PM, 19:00 or TBA.`);
+    const ha = (g("home_away")||"Home").toLowerCase(); const type = EV_TYPES.find(t=>t.toLowerCase()===g("event_type").toLowerCase()) || "Game";
+    events.push({id:"e"+Date.now()+"_"+n, date, time, opponent:opp, homeAway: ha.startsWith("a")?"Away":ha.startsWith("n")?"Neutral":"Home",
+      location:clean(g("location")), type, result:clean(g("result")), notes:clean(g("notes"))});
+  });
+  return {events, errors};
+}
+function sheetEvent(id){
+  const e = id ? state.schedule[SPORT.id].find(x=>x.id===id) : {date:dstr(new Date()), time:"19:00", opponent:"", homeAway:"Home", location:`${SC.name} High School`, type:"Game", result:"", notes:""};
+  const opt = (arr,v)=>arr.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("");
+  openSheet(`<h2 style="margin-top:0">${id?"Edit event":"Add an event"}</h2>
+    <div class="row2"><div><label class="f" for="ev-date">Date</label><input class="field" type="date" id="ev-date" value="${e.date}"></div>
+      <div><label class="f" for="ev-time">Time <span class="small">(blank = TBA)</span></label><input class="field" type="time" id="ev-time" value="${e.time}"></div></div>
+    <label class="f" for="ev-opp">Opponent or event name</label><input class="field" id="ev-opp" value="${esc(e.opponent)}" placeholder="e.g. Perkins County">
+    <div class="row2"><div><label class="f" for="ev-ha">Home / Away</label><select class="field" id="ev-ha">${opt(["Home","Away","Neutral"],e.homeAway)}</select></div>
+      <div><label class="f" for="ev-type">Type</label><select class="field" id="ev-type">${opt(EV_TYPES,e.type)}</select></div></div>
+    <label class="f" for="ev-loc">Location</label><input class="field" id="ev-loc" value="${esc(e.location)}">
+    <label class="f" for="ev-res">Result <span class="small">(after the game, e.g. W 28-14)</span></label><input class="field" id="ev-res" value="${esc(e.result)}">
+    <label class="f" for="ev-notes">Notes</label><input class="field" id="ev-notes" value="${esc(e.notes)}" placeholder="e.g. Senior night">
+    <p class="notice" id="ev-err" style="display:none"></p>
+    <button class="btn" data-action="ev-save" data-id="${id||""}">${id?"Save changes":"Add to schedule"}</button>
+    ${id?`<button class="btn ghost" data-action="ev-del" data-id="${id}" style="margin-top:10px">Delete event</button>`:""}
+    <button class="linkbtn" data-action="close" style="display:block;margin:12px auto 0">Cancel</button>`);
+}
+function scheduleCoachSection(){
+  const all = scheduleOf(SPORT);
+  return `<h3 style="display:flex;justify-content:space-between;align-items:center">Schedule (${all.length})<button class="copy" data-action="ev-add" style="margin:0">+ Add event</button></h3>
+    <div class="goal" style="margin-top:0">
+      <strong>Sync from MaxPreps</strong>
+      <p class="small" style="margin:6px 0 10px">Paste your MaxPreps calendar link once and the schedule stays up to date. Find it in MaxPreps: sign in, open your school or team, and copy the <b>Internet Calendar Feed</b> (iCal) link.</p>
+      ${(state.ical||{})[SPORT.id] ? `<div class="supporting" style="font-weight:600;font-size:14px;word-break:break-all">🔗 Linked: ${esc(state.ical[SPORT.id].url)}<br><span class="small">${state.ical[SPORT.id].last?`Last synced ${fmtDay(new Date(state.ical[SPORT.id].last))}`:"Syncs automatically in the live app"}</span></div>
+        <div class="row2"><button class="btn ghost" data-action="ical-sync" style="padding:12px 8px;font-size:15px">Sync now</button><button class="btn ghost" data-action="ical-unlink" style="padding:12px 8px;font-size:15px">Unlink</button></div>`
+      : `<input class="field" id="ical-url" placeholder="webcal://… or https://…ics" inputmode="url" autocomplete="off">
+        <button class="btn" data-action="ical-save" style="padding:12px 8px;font-size:15px">Link MaxPreps calendar</button>`}
+      <p class="small" style="margin:10px 0 0">Have a calendar file instead? <label class="linkbtn" style="cursor:pointer">Upload .ics file<input type="file" accept=".ics,text/calendar" id="ics-up" style="position:absolute;width:1px;height:1px;opacity:0"></label></p>
+    </div>
+    <div class="goal">
+      <strong>Upload your whole schedule</strong>
+      <p class="small" style="margin:6px 0 10px">Fill in the template in Excel, Google Sheets or Numbers, save it as a CSV and upload it here.</p>
+      <div class="row2">
+        <button class="btn ghost" data-action="csv-template" style="padding:12px 8px;font-size:15px">Get template</button>
+        <label class="btn" style="padding:12px 8px;font-size:15px;cursor:pointer">Upload CSV<input type="file" accept=".csv,text/csv" id="csv-up" style="position:absolute;width:1px;height:1px;opacity:0"></label>
+      </div>
+      <div class="csvbox"><strong>Template columns</strong><br><code>${CSV_COLS.join(", ")}</code><br>
+        <b>date</b> 2027-08-28 or 8/28/2027 · <b>time</b> 7:00 PM, 19:00 or TBA · <b>home_away</b> Home, Away or Neutral · <b>event_type</b> ${EV_TYPES.join(", ")} · <b>result</b> optional, like W 28-14 · <b>notes</b> optional</div>
+    </div>
+    <div class="list">${all.map(e=>evRow(e,true)).join("") || `<div class="empty">No events yet. Add one or upload a CSV.</div>`}</div>`;
+}
+function parseICS(text, sp){
+  const lines = text.replace(/\r\n[ \t]/g,"").replace(/\n[ \t]/g,"").split(/\r?\n/);
+  const evs = []; let cur = null;
+  const unesc = v=>v.replace(/\\n/gi," ").replace(/\\([,;\\])/g,"$1").trim();
+  for(const ln of lines){
+    if(ln==="BEGIN:VEVENT"){ cur = {}; continue; }
+    if(ln==="END:VEVENT"){ if(cur) evs.push(cur); cur = null; continue; }
+    if(!cur) continue;
+    const i = ln.indexOf(":"); if(i<0) continue;
+    const key = ln.slice(0,i), val = ln.slice(i+1), name = key.split(";")[0].toUpperCase();
+    if(name==="DTSTART") cur.start = {val, allDay:/VALUE=DATE(?!-)/i.test(key)||/^\d{8}$/.test(val)};
+    else if(name==="SUMMARY") cur.summary = unesc(val);
+    else if(name==="LOCATION") cur.location = unesc(val);
+    else if(name==="DESCRIPTION") cur.desc = unesc(val);
+  }
+  const errors = []; let events = [];
+  const me = new RegExp(`\\b(${SC.name}|${SC.mascot}|${SC.short})\\b`,"gi");
+  evs.forEach((e,n)=>{
+    if(!e.start || !e.summary){ errors.push(`Event ${n+1}: missing a date or title.`); return; }
+    const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})\d{0,2}(Z)?)?/.exec(e.start.val);
+    if(!m){ errors.push(`“${e.summary}”: date not recognized.`); return; }
+    let d;
+    if(m[6]) d = new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));
+    else d = new Date(+m[1],+m[2]-1,+m[3],+(m[4]||12),+(m[5]||0));
+    const p = n=>String(n).padStart(2,"0");
+    const time = e.start.allDay || !m[4] ? "" : `${p(d.getHours())}:${p(d.getMinutes())}`;
+    let sum = e.summary, homeAway = "Home", opp = sum, mm;
+    if((mm = /(?:^|\s)(?:@|at)\s+(.+)$/i.exec(sum))){ homeAway = "Away"; opp = mm[1]; }
+    else if((mm = /(?:^|\s)vs\.?\s+(.+)$/i.exec(sum))){ homeAway = "Home"; opp = mm[1]; }
+    opp = opp.replace(me,"").replace(/\b(varsity|jv|junior varsity|freshman)\b/gi,"").replace(new RegExp(sp.name,"i"),"").replace(/\(\s*\)|\[\s*\]/g,"").replace(/^[\s\-–:|]+|[\s\-–:|]+$/g,"").replace(/\s{2,}/g," ").trim() || sum;
+    const res = /\b([WL])\s*(\d+\s*-\s*\d+)/.exec(e.desc||e.summary||"");
+    const meet = /invitational|meet|tournament|championship/i.test(sum);
+    events.push({id:"e"+Date.now()+"_"+n, date:dstr(d), time, opponent:clean(opp), homeAway: /neutral/i.test(e.desc||"") ? "Neutral" : homeAway,
+      location:clean(e.location||""), type: meet ? (/tournament|championship/i.test(sum)?"Tournament":"Meet") : "Game", result: res?`${res[1]} ${res[2].replace(/\s/g,"")}`:"", notes:"", _text:(e.summary+" "+(e.desc||""))});
+  });
+  // a school-wide feed covers every sport, so keep only this team's events when the feed names sports
+  const mine = events.filter(e=>new RegExp(sp.name.replace(/^(boys|girls) /i,""),"i").test(e._text));
+  let note = "";
+  if(mine.length && mine.length < events.length){ note = `Kept ${mine.length} ${sp.name} events from ${events.length} in the school calendar.`; events = mine; }
+  events.forEach(e=>delete e._text);
+  return {events, errors, note};
+}
+function parseRoster(text){
+  const players = [], skipped = [];
+  const GRADE = /^(sr|jr|so|fr|senior|junior|sophomore|freshman|9|10|11|12)\.?$/i;
+  text.split(/\r?\n/).forEach((raw,i)=>{
+    const line = raw.replace(/\u00a0/g," ").trim(); if(!line) return;
+    if(/^(#|no\.?|number)?\s*(player|name|athlete)\b/i.test(line) || /\bname\b.*\b(grade|pos|position|ht|height)\b/i.test(line)) return; // header row
+    let cells = line.split(/\t|\s{2,}|\s*,\s*|\s*\|\s*/).map(c=>c.trim()).filter(Boolean);
+    let num = null, name = null;
+    const isNum = c=>/^#?\d{1,3}$/.test(c);
+    const isName = c=>/[A-Za-z]{2,}/.test(c) && !GRADE.test(c) && !/^[A-Z]{1,3}(\/[A-Z]{1,3})*$/.test(c) && !/\d/.test(c);
+    if(cells.length===1){
+      let m = /^#?(\d{1,3})[\s.\-–]+(.+)$/.exec(line) || null;
+      if(m){ num = m[1]; name = m[2]; }
+      else if((m = /^(.+?)[\s,]+#?(\d{1,3})$/.exec(line))){ name = m[1]; num = m[2]; }
+      if(name) name = name.replace(/\s+(sr|jr|so|fr)\.?(\s.*)?$/i,"");
+    } else {
+      const ni = cells.findIndex(isNum); if(ni>=0) num = cells[ni].replace("#","");
+      name = cells.find((c,k)=>k!==ni && isName(c));
+    }
+    name = name ? clean(name).replace(/\s+/g," ") : "";
+    if(!num || !name){ skipped.push(`Line ${i+1}: “${line.slice(0,40)}” – couldn’t find both a number and a name.`); return; }
+    if(players.some(p=>p.num===String(+num))){ skipped.push(`Line ${i+1}: #${+num} appears twice; kept the first.`); return; }
+    players.push({num:String(+num), name});
+  });
+  return {players, skipped};
+}
+function sheetPasteRoster(){
+  openSheet(`<h2 style="margin-top:0">Paste your roster</h2>
+    <p class="small">On your team’s MaxPreps roster page, select the roster table, copy it, and paste it below. A list from a spreadsheet or typed one per line works too, like <b>22 Jake Lutz</b> or <b>Jake Lutz, 22</b>.</p>
+    <textarea class="field" id="rp-text" rows="9" placeholder="#   Name          Grade   Position\n7   Cole Brandt   Sr.     QB\n22  Jake Lutz     Jr.     RB"></textarea>
+    <button class="btn" data-action="rp-preview">Preview roster</button>
+    <button class="linkbtn" data-action="close" style="display:block;margin:12px auto 0">Cancel</button>`);
+}
+function sheetRosterPreview(res){
+  ui.pendingRoster = res.players;
+  openSheet(`<h2 style="margin-top:0">Roster preview</h2>
+    <p><strong>${res.players.length} player${res.players.length===1?"":"s"}</strong> found.</p>
+    ${res.skipped.length?`<div class="csvbox" style="background:color-mix(in srgb,#B91C1C 10%,var(--surface))"><strong>${res.skipped.length} line${res.skipped.length===1?"":"s"} skipped</strong><br>${res.skipped.slice(0,6).map(esc).join("<br>")}${res.skipped.length>6?`<br>…and ${res.skipped.length-6} more`:""}</div>`:""}
+    ${res.players.length?`<div class="list">${res.players.slice(0,8).map(p=>`<div class="row" style="cursor:default;grid-template-columns:46px 1fr"><span class="logo" style="background:var(--chip);color:var(--link,var(--royal));font-family:var(--display);font-weight:800">${esc(p.num)}</span><div class="deal">${esc(p.name)}</div></div>`).join("")}</div>
+      ${res.players.length>8?`<p class="small">…and ${res.players.length-8} more</p>`:""}
+      <p class="small" style="margin-top:10px">Players who match a jersey number already on your roster keep the passes credited to them.</p>
+      <div class="row2" style="margin-top:10px"><button class="btn ghost" data-action="rp-apply" data-mode="add">Add to roster</button><button class="btn" data-action="rp-apply" data-mode="replace">Replace roster</button></div>`
+      : `<button class="btn ghost" data-action="rp-back" style="margin-top:10px">Try again</button>`}
+    <button class="linkbtn" data-action="close" style="display:block;margin:12px auto 0">Cancel</button>`);
+}
+async function syncICal(first){
+  const link = state.ical[SPORT.id];
+  try{
+    const r = await fetch(link.url, {cache:"no-store"}); if(!r.ok) throw 0;
+    const res = parseICS(await r.text(), SPORT); link.last = Date.now(); save(); sheetImport(res);
+  }catch(e){
+    toast(first ? "MaxPreps calendar linked. In the live app it syncs automatically every few hours. For this demo, use “Upload .ics file” to see an import."
+                : "The demo can’t reach MaxPreps directly from the browser. The live app syncs from our server. For now, use “Upload .ics file.”");
+  }
+}
+function sheetImport(res){
+  ui.pendingImport = res.events;
+  openSheet(`<h2 style="margin-top:0">Upload schedule</h2>
+    <p><strong>${res.events.length} event${res.events.length===1?"":"s"}</strong> ready to add.${res.note?`<br><span class="small">${esc(res.note)}</span>`:""}</p>
+    ${res.errors.length?`<div class="csvbox" style="background:color-mix(in srgb,#B91C1C 10%,var(--surface))"><strong>${res.errors.length} row${res.errors.length===1?"":"s"} skipped</strong><br>${res.errors.slice(0,8).map(esc).join("<br>")}${res.errors.length>8?`<br>…and ${res.errors.length-8} more`:""}</div>`:""}
+    ${res.events.length?`<div class="list">${res.events.slice(0,5).map(e=>evRow(e)).join("")}</div>${res.events.length>5?`<p class="small">…and ${res.events.length-5} more</p>`:""}
+    <div class="row2" style="margin-top:14px"><button class="btn ghost" data-action="csv-apply" data-mode="add">Add to schedule</button><button class="btn" data-action="csv-apply" data-mode="replace">Replace schedule</button></div>`
+      : `<button class="btn ghost" data-action="csv-template" style="margin-top:10px">Get the template</button>`}
+    <button class="linkbtn" data-action="close" style="display:block;margin:12px auto 0">Cancel</button>`);
+}
+
+function viewBuy(){
+  if(!SPORT) return viewSportPicker();
+  return `<div class="wrap">${header()}
+    ${BR().photo ? `<img class="hero" src="${BR().photo}" alt="${ORG} team photo">`
+      : `<div class="hero-slot"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Team photo goes here<span class="small" style="font-weight:500">Coaches add it from the Coach tab</span></div>`}
+    ${nextUpCard(SPORT)}
+    <h1>Back the teams. Save all year.</h1>
+    <p class="lede">The Advantage Pass unlocks ${fanOffers().length} deals at ${bizNames(fanOffers()).length} local businesses through Aug 31, 2027. Every dollar supports ${SCHOOL_FULL}.</p>
+    ${passCard(true)}
+    <div class="price"><b>$${PRICE}</b><span class="small">One pass, good for a full year</span></div>
+    ${ui.fromLink ? `<p class="supporting">You’re supporting ${esc(shortLabel(ui.team))}</p>` : ""}
+    <label class="f" for="team">Which player gets credit?</label>
+    <select class="field" id="team">${sportTeams(SPORT).map(t=>`<option value="${esc(t)}"${t===ui.team?" selected":""}>${esc(shortLabel(t))}</option>`).join("")}</select>
+    <p class="small" style="margin:-6px 0 14px"><a class="linkbtn" href="${sportPath("")}">Supporting a different ${SC.mascot} team?</a></p>
+    <button class="btn" data-action="checkout">Buy pass for $${PRICE}</button>
+    <p class="small" style="margin-top:10px">A player’s personal link picks them automatically.</p>
+    <h3>How it works</h3>
+    <ol class="steps">
+      <li><span>Buy your pass here. It lives on your phone, no app download needed.</span></li>
+      <li><span>Pick a deal at any participating business.</span></li>
+      <li><span>At checkout, tap Redeem while the cashier watches.</span></li>
+    </ol>
+    <button class="linkbtn" data-action="tour">Take the quick tour</button>
+    <h3>Deals from</h3>
+    <div class="bizwrap">${bizNames(fanOffers()).map(n=>`<span>${n}</span>`).join("")}</div>
+    ${partners()}
+    <p class="small" style="margin-top:28px">Prototype with sample businesses. Payments are simulated.</p>
+  </div>`;
+}
+
+function viewPass(){
+  const saved = state.redemptions.reduce((s,r)=>s+(dealById(r.offerId)?.value||0),0);
+  const hist = [...state.redemptions].reverse();
+  return `<div class="wrap">${header()}
+    ${SPORT ? nextUpCard(SPORT) : ""}
+    ${passCard(false)}
+    <div class="stats">
+      <div class="stat"><b>$${saved}</b><span class="small">Saved so far</span></div>
+      <div class="stat"><b>${state.redemptions.length}</b><span class="small">Deals redeemed</span></div>
+    </div>
+    <p class="small" style="margin-top:14px">Your $${PRICE} went to ${esc(state.team)}. Pass good through Aug 31, 2027.</p>
+    <div class="walletbtns">
+      <button class="wbtn" data-action="wallet" data-w="apple"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="15" rx="3" fill="#fff"/><rect x="2" y="5" width="20" height="5" rx="2" fill="#34C759"/><rect x="2" y="8" width="20" height="4" fill="#FF9F0A"/><rect x="2" y="11" width="20" height="3" fill="#0A84FF"/></svg><span><small>Add to</small>Apple Wallet</span></button>
+      <button class="wbtn" data-action="wallet" data-w="google"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="#fff"/><path d="M2 9h20v3H2z" fill="#4285F4"/><path d="M2 12h20v3H2z" fill="#34A853"/><path d="M2 15h20v2H2z" fill="#FBBC04"/></svg><span><small>Add to</small>Google Wallet</span></button>
+    </div>
+    <button class="linkbtn" data-action="email" data-e="receipt">View your receipt email</button>
+    ${householdCard()}
+    <h3>Redemption history</h3>
+    ${hist.length ? `<div class="list hist">${hist.map(r=>{const o=dealById(r.offerId); if(!o) return ""; const d=new Date(r.ts);
+      return `<div class="row">${logo(o)}<div><div class="biz">${o.biz}</div><div class="deal">${o.deal}</div><div class="small">${fmtDay(d)}, ${d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}${r.by?` · ${esc(r.by.split(" ")[0])}`:""}</div></div></div>`;}).join("")}</div>`
+      : `<div class="list"><div class="empty">No deals redeemed yet.<br><a class="linkbtn" href="#offers">Browse offers</a></div></div>`}
+    ${partners()}
+    <p style="margin-top:28px;display:flex;gap:20px"><button class="linkbtn" data-action="tour">Take the quick tour</button><button class="linkbtn" data-action="reset">Reset demo</button></p>
+  </div>`;
+}
+
+function viewOffers(){
+  return `<div class="wrap">${header()}
+    <h2>Offers</h2>
+    ${state.purchased ? "" : `<div class="banner"><span>Get a pass to redeem these deals.</span><a class="btn" href="#pass">Get a pass</a></div>`}
+    <input class="field search" id="q" type="search" placeholder="Search businesses or deals" value="${esc(ui.q)}" aria-label="Search offers">
+    <div class="chips" role="group" aria-label="Category">${CATS.map(c=>`<button class="chip" data-action="cat" data-cat="${c}" aria-pressed="${c===ui.cat}">${c}</button>`).join("")}</div>
+    <div class="list" id="list">${offerRows()}</div>
+    ${partners()}
+  </div>`;
+}
+
+function offerRows(){
+  const q = ui.q.trim().toLowerCase();
+  const items = fanOffers().filter(o=>(ui.cat==="All"||o.cat===ui.cat) && (!q || (o.biz+" "+o.deal).toLowerCase().includes(q)));
+  if(!items.length) return `<div class="empty">No offers match “${esc(ui.q)}”. Try another word or category.</div>`;
+  return items.map(o=>{
+    const s = status(o);
+    const tag = s.paused ? `<span class="tag used">Paused</span>` : s.locked ? `<span class="tag">${LIMIT[o.limit]}</span>`
+      : s.ok ? `<span class="tag">${LIMIT[o.limit]}</span>`
+      : `<span class="tag used">${s.short || "Used"}</span>`;
+    return `<button class="row" data-action="offer" data-id="${o.id}">${logo(o)}<div><div class="biz">${o.biz}</div><div class="deal">${esc(o.deal)}</div>${o.sports&&o.sports!=="all"?`<div class="small" style="color:var(--link,var(--royal));font-weight:700">${teamsText(o)} exclusive</div>`:""}</div>${tag}</button>`;
+  }).join("");
+}
+
+/* ---------- Demo role switcher ---------- */
+function roleBar(){
+  const r = ["coach","biz","admin"].includes(ui.view) ? ui.view : "fan";
+  const a = (id,href,label)=>`<a href="${href}"${r===id?' aria-current="page"':""}>${label}</a>`;
+  return `<div class="rolebar"><div class="wrap"><span class="lbl">Demo</span><nav class="seg" aria-label="View the app as">
+    ${a("fan", state.purchased?"#offers":"#pass","Fan")}${a("coach","#coach","Coach")}${a("biz","#biz","Business")}${a("admin","#admin","Admin")}</nav></div></div>`;
+}
+
+/* ---------- Coach dashboard ---------- */
+function teamSales(){
+  const s = Object.assign({},SALES);
+  if(state.purchased && s[state.team]!==undefined) s[state.team]++;
+  return s;
+}
+function playerLink(t){
+  const m = t.match(/#(\d+)$/); const sp = sportOf(t);
+  const base = location.origin + sportPath(sp ? sp.id : "");
+  return m ? `${base}?player=${m[1]}` : base;
+}
+function spSlot(slot){ const sp = SP(); if(slot==="presenting") return sp.presenting; const i = +slot.slice(1); sp.partners[i] = sp.partners[i]||{}; return sp.partners[i]; }
+function sponsorsCard(){
+  const sp = SP();
+  const tile = (p, slot, label)=>`<div class="sptile"><div class="pv">${p.logo?`<img src="${p.logo}" alt="">`:"No logo"}</div>
+    <div><input class="field sp-name" data-slot="${slot}" value="${esc(p.name||"")}" placeholder="${label} name" style="margin-bottom:8px;padding:9px 12px">
+      <span style="display:flex;gap:12px;align-items:center"><label class="copy" style="margin:0;cursor:pointer">${p.logo?"Change":"Upload"} logo<input type="file" accept="image/*" class="sp-up" data-slot="${slot}"></label>
+      ${p.logo||p.name?`<button class="linkbtn" data-action="sp-rm" data-slot="${slot}" style="font-size:13px;padding:0">Remove</button>`:""}</span></div></div>`;
+  return `<h3>Sponsors & partners</h3>
+    <div class="goal" style="margin-top:0">
+      <strong>Presenting partner</strong>
+      <p class="small" style="margin:4px 0 0">Shown on every pass card (“Presented by”) and at the top of the partner section.</p>
+      ${tile(sp.presenting,"presenting","Presenting partner")}
+      <strong style="display:block;margin-top:14px">Conference partners</strong>
+      <p class="small" style="margin:4px 0 0">Shown in the partner section on every page.</p>
+      ${sp.partners.map((p,i)=>tile(p,"p"+i,"Partner")).join("") || `<p class="small" style="margin:8px 0">No partners yet.</p>`}
+      ${sp.partners.length<9?`<button class="btn ghost" data-action="sp-add" style="margin-top:10px;padding:12px">+ Add a partner</button>`:""}
+    </div>`;
+}
+function themeCard(scope){
+  const sp = SPORTS.find(x=>x.id===scope);
+  const th = (ui.themeDraft && ui.themeDraft.scope===scope) ? ui.themeDraft.th : themeFor(scope);
+  const custom = ((state.theme||{})[scope]) ? true : false;
+  const row = (k,label,hint)=>`<label style="display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer">
+      <input type="color" class="tpick" data-k="${k}" data-scope="${scope}" value="${th[k]}" style="width:52px;height:40px;border:1px solid var(--line);border-radius:10px;background:none;padding:2px">
+      <span><strong style="display:block;font-size:15px">${label}</strong><span class="small">${hint} · ${th[k].toUpperCase()}</span></span></label>`;
+  const presets = scope==="school" ? [] : [{n:"School colors",th:themeFor("school")}];
+  return `<h3>${sp ? `${sp.name} colors` : `${SC.mascot} school colors`}</h3>
+    <div class="goal" style="margin-top:0">
+      <div class="wcard" style="margin:0 0 12px;padding:14px 16px">
+        <div class="wtop"><span>${sp ? `${SC.mascot} ${sp.name}` : `${SC.name} ${SC.mascot}`}</span><span>Preview</span></div>
+        <div class="wnum" style="font-size:40px;margin:12px 0 10px">No. 22</div>
+        <div style="display:flex;gap:8px;align-items:center"><span class="btn" style="width:auto;padding:8px 16px;font-size:14px;box-shadow:none">Button</span><span style="width:22px;height:22px;border-radius:50%;background:var(--c-acc2)"></span><span class="small" style="color:#fff;opacity:.85">Accent</span></div>
+      </div>
+      ${row("primary","Primary","Buttons, links, highlights")}
+      ${row("secondary","Secondary","Pass card and big screens")}
+      ${row("neutral","Neutral","Blends into the pass card")}
+      ${row("accent","Accent","Stars, borders, small details")}
+      <p class="small" style="margin:8px 0 12px">Changes preview live on this page. Button text switches between white and black automatically so it stays readable.</p>
+      <div class="row2"><button class="btn ghost" data-action="theme-reset" data-scope="${scope}" style="padding:12px 8px;font-size:15px">${scope==="school"?"Reset to defaults":"Use school colors"}</button><button class="btn" data-action="theme-save" data-scope="${scope}" style="padding:12px 8px;font-size:15px">Save colors</button></div>
+      ${custom?`<p class="small" style="margin:10px 0 0">${sp?`${sp.name} uses its own colors.`:"Custom school colors are on."}</p>`:""}
+    </div>`;
+}
+function brandingCard(scope){
+  scope = scope || (SPORT ? SPORT.id : "school");
+  const b = (state.brand||{})[scope]||{}; const sp = SPORTS.find(x=>x.id===scope);
+  const tile = (k,label,cls)=>`<div class="btile"><div class="pv">${b[k]?`<img${cls?` class="${cls}"`:""} src="${b[k]}" alt="${label}">`:`No ${label.toLowerCase()} yet`}</div>
+        <label class="copy" style="margin:0">${b[k]?"Change":"Upload"} ${label.toLowerCase()}<input type="file" accept="image/*" class="up" data-k="${k}" data-scope="${scope}"></label>
+        ${b[k]?`<button class="linkbtn" data-action="brand-rm" data-k="${k}" data-scope="${scope}" style="display:block;margin:4px auto 0;font-size:13px">Remove</button>`:""}</div>`;
+  return `<h3 style="margin-top:6px">${sp ? sp.name : `${SC.mascot} school-wide`} branding</h3>
+    <div class="brandgrid">${tile("logo","Logo","")}${tile("photo","Team photo","cover")}</div>
+    <div class="csvbox" style="margin-top:4px"><b>Recommended sizes</b><br>
+      <b>Team photo:</b> 1120 × 600 px (landscape), JPG, under 500 KB<br>
+      <b>Logo:</b> 512 × 512 px (square), PNG with a transparent background<br>
+      <span class="small">Larger files are resized and compressed automatically.</span></div>
+    <p class="small">${sp ? `Shows on the ${sp.name} page, Wallet card and emails. If you skip it, the school’s logo and photo are used.` : "Used on the school’s team picker and for any team that hasn’t added its own."}</p>`;
+}
+function adminTeams(){
+  const all = SPORTS.map(sp=>Object.assign({sp},sportStats(sp)));
+  const n = all.reduce((a,x)=>a+x.n,0);
+  return `<h2 style="margin-top:0">Teams & coaches</h2>
+    <div class="stats">
+      <div class="stat"><b>$${(n*PRICE).toLocaleString()}</b><span class="small">Raised, all sports</span></div>
+      <div class="stat"><b>${n}</b><span class="small">Passes sold</span></div>
+    </div>
+    <div class="list" style="margin-top:12px">${all.sort((a,b)=>b.raised-a.raised).map(x=>`<button class="row" data-action="adm-team" data-id="${x.sp.id}" style="grid-template-columns:46px 1fr auto">
+      <span class="logo" style="background:var(--chip);font-size:24px" aria-hidden="true">${x.sp.icon}</span>
+      <div><div class="deal">${x.sp.name}</div><div class="small">${esc(coachOf(x.sp).name)} · ${x.pct}% of goal</div>
+        <div class="goal" style="padding:0;border:0;margin:6px 0 0;background:none"><div class="bar" style="margin:0;height:6px"><i style="width:${x.pct}%"></i></div></div></div>
+      <div class="cnt" style="text-align:right"><b style="font-size:18px;display:block;font-family:var(--display);font-weight:800">$${x.raised.toLocaleString()}</b><span class="small">›</span></div></button>`).join("")}</div>
+    <p class="small" style="margin-top:10px">Each coach signs in with their own link and only sees their team’s dashboard, players and share links.</p>`;
+}
+function sheetTeam(id){
+  const sp = SPORTS.find(x=>x.id===id), c = coachOf(sp), st = sportStats(sp);
+  openSheet(`<div class="biz-head" style="margin-top:0"><span class="logo" style="background:var(--chip);font-size:24px" aria-hidden="true">${sp.icon}</span><div><div style="font-weight:700">${SC.mascot} ${sp.name}</div><div class="small">$${st.raised.toLocaleString()} raised · ${st.n} of ${sp.goal} passes</div></div></div>
+    <h3>Coach</h3>
+    <label class="f" for="co-name">Name</label><input class="field" id="co-name" value="${esc(c.name)}">
+    <label class="f" for="co-contact">Email or mobile</label><input class="field" id="co-contact" value="${esc(c.contact)}">
+    <button class="btn ghost" data-action="co-save" data-id="${sp.id}" style="margin-bottom:10px">Save coach</button>
+    <button class="btn ghost" data-action="co-invite" data-id="${sp.id}" style="margin-bottom:10px">Send coach sign-in link</button>
+    <p class="small">Changing the coach turns off the old coach’s access right away.</p>
+    <a class="btn" href="${sportPath(sp.id)}#coach" data-action="close">Open ${sp.name} coach view</a>
+    <button class="linkbtn" data-action="close" style="display:block;margin:12px auto 0">Close</button>`);
+}
+function sheetPlayer(id){
+  const p = id ? rosterOf(SPORT).find(x=>x.id===id) : {num:"",name:"",contact:""};
+  openSheet(`<h2 style="margin-top:0">${id?"Edit player":"Add a player"}</h2>
+    <div class="row2">
+      <div><label class="f" for="pl-num">Jersey #</label><input class="field" id="pl-num" inputmode="numeric" maxlength="3" value="${esc(p.num)}"></div>
+      <div><label class="f" for="pl-name">Name</label><input class="field" id="pl-name" autocomplete="off" value="${esc(p.name)}"></div>
+    </div>
+    <label class="f" for="pl-contact">Parent email or mobile <span class="small">(optional, for sending their share link)</span></label>
+    <input class="field" id="pl-contact" value="${esc(p.contact||"")}">
+    <p class="notice" id="pl-err" style="display:none"></p>
+    <button class="btn" data-action="ro-save" data-id="${id||""}">${id?"Save changes":"Add to roster"}</button>
+    ${id?`<button class="btn ghost" data-action="ro-remove" data-id="${id}" style="margin-top:10px">Remove from roster</button>
+      <p class="small" style="margin-top:8px">${p.sold?`${p.sold} pass${p.sold===1?"":"es"} already credited to ${esc(p.name.split(" ")[0])} stay counted in your team total.`:""}</p>`:""}
+    <button class="linkbtn" data-action="close" style="display:block;margin:12px auto 0">Cancel</button>`);
+}
+function relabel(oldL, newL){
+  if(oldL===newL) return;
+  if(state.team===oldL) state.team = newL;
+  if(ui.team===oldL) ui.team = newL;
+  (state.holders||[]).forEach(h=>{ if(h.team===oldL) h.team = newL; });
+}
+function viewCoachSignIn(){
+  return `<div class="wrap">${header()}
+    <p class="kicker">Coaches</p>
+    <h2 style="margin-top:0">Coach sign-in</h2>
+    <p class="lede">Your athletic director sends you a sign-in link. It opens your team’s dashboard, and only your team’s.</p>
+    <label class="f" for="cs-contact">Email or mobile on file</label><input class="field" id="cs-contact" placeholder="coach@school.org">
+    <button class="btn" data-action="cs-send">Send my sign-in link</button>
+    <p class="small" style="margin-top:20px">Demo: to see a team’s coach view, open it from Admin → Teams & coaches.</p>
+  </div>`;
+}
+function viewCoach(){
+  if(!SPORT) return viewCoachSignIn();
+  const s = {}; const all = teamSales(); sportTeams(SPORT).forEach(t=>s[t]=all[t]||0);
+  const total = Object.values(s).reduce((a,b)=>a+b,0);
+  const raised = total*PRICE;
+  const pct = Math.min(100,Math.round(total/GOAL*100));
+  const rows = Object.entries(s).sort((a,b)=>b[1]-a[1]);
+  const top = rows[0][1];
+  const redeemed = Object.values(BIZSTATS).reduce((a,b)=>a+b[1],0) + state.redemptions.length;
+  return `<div class="wrap">${header()}
+    <p class="kicker">Coach dashboard</p>
+    <div class="supporting" style="margin-top:6px">Signed in as ${esc(coachOf(SPORT).name)} · ${SPORT.name}</div>
+    ${brandingCard()}
+    ${themeCard(SPORT.id)}
+    <h2 style="margin-top:0">Season fundraiser</h2>
+    <div class="stats">
+      <div class="stat"><b>$${raised.toLocaleString()}</b><span class="small">Raised</span></div>
+      <div class="stat"><b>${total}</b><span class="small">Passes sold</span></div>
+    </div>
+    <div class="goal"><strong>${pct}% of goal</strong><span class="small"> · ${total} of ${GOAL} passes ($${(GOAL*PRICE).toLocaleString()})</span>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <span class="small">${GOAL-total>0 ? `${GOAL-total} more passes to hit the goal.` : "Goal reached!"}</span></div>
+    ${scheduleCoachSection()}
+    <h3 style="display:flex;justify-content:space-between;align-items:center">Roster (${rosterOf(SPORT).length})<span style="display:flex;gap:6px"><button class="copy" data-action="rp-open" style="margin:0">Paste roster</button><button class="copy" data-action="ro-add" style="margin:0">+ Add player</button></span></h3>
+    <div class="list">${rosterOf(SPORT).slice().sort((a,b)=>(+a.num)-(+b.num)).map(p=>`<button class="row" data-action="ro-edit" data-id="${p.id}" style="grid-template-columns:46px 1fr auto">
+      <span class="logo" style="background:var(--chip);color:var(--link,var(--royal));font-family:var(--display);font-weight:800" aria-hidden="true">${esc(p.num)}</span>
+      <div><div class="deal">${esc(p.name)}</div><div class="small">#${esc(p.num)}${p.contact?` · ${esc(p.contact)}`:""}</div></div><span class="small">Edit</span></button>`).join("") || `<div class="empty">No players yet. Add your roster so each player gets a share link.</div>`}</div>
+    <h3>Player leaderboard</h3>
+    <div class="list board">${rows.map(([t,n],i)=>`<div class="row"><span class="rank">${i+1}</span>
+      <div><div class="deal">${esc(shortLabel(t))}${state.purchased&&state.team===t?'<span class="youbadge">+1 you</span>':""}</div>
+        <div class="mini"><i style="width:${Math.round(n/top*100)}%"></i></div>
+        ${t.includes("#")?`<button class="copy" data-action="copy" data-link="${playerLink(t)}">Copy share link</button>`:""}</div>
+      <div class="cnt"><b>${n}</b><span class="small">$${n*PRICE}</span></div></div>`).join("")}</div>
+    <p class="small" style="margin-top:12px">Each player texts their link to family and friends. Anyone who buys through it is credited to that player automatically.</p>
+    <h3>Community impact</h3>
+    <div class="stats">
+      <div class="stat"><b>${bizNames(OFFERS.filter(o=>availFor(o,SPORT.id))).length}</b><span class="small">Local businesses</span></div>
+      <div class="stat"><b>${redeemed}</b><span class="small">Deals redeemed</span></div>
+    </div>
+    ${partners()}
+    <p class="small" style="margin-top:28px">Demo numbers. In the live app these update with every sale. Coaches only ever see their own team; to view another team’s coach view, open it from Admin → Teams & coaches.</p>
+  </div>`;
+}
+
+/* ---------- Business view ---------- */
+function viewBiz(){
+  const o = ALLBIZ.find(x=>x.id===ui.biz);
+  const signedIn = `<div class="supporting" style="margin-top:18px;display:flex;justify-content:space-between;gap:10px;align-items:center"><span>Signed in as ${esc(o.owner||"the owner")} · ${o.biz}</span></div>`;
+  const demoNote = `<p class="small" style="margin-top:20px">Demo: business owners only ever see their own business. To view a different one, open it from the Admin tab.</p>`;
+  if(o.status==="invited") return `<div class="wrap">${header()}<p class="kicker">Business view</p>${signedIn}
+    <h2>Set up your deal</h2>
+    <p class="lede">${ORG} added ${o.biz} as a ${o.contract.level}. Tell pass holders what they get. The program reviews it before it goes live.</p>
+    <label class="f" for="sd-deal">Your deal</label><input class="field" id="sd-deal" placeholder="e.g. 15% off any bouquet">
+    <label class="f" for="sd-limit">How often can a pass holder use it?</label>
+    <select class="field" id="sd-limit">${Object.entries(LIMIT).map(([k,v])=>`<option value="${k}"${k==="monthly"?" selected":""}>${v}</option>`).join("")}</select>
+    <label class="f" for="sd-fine">Fine print</label><textarea class="field" id="sd-fine" rows="2" placeholder="e.g. In-store only. Not valid on holidays."></textarea>
+    <label class="f" for="sd-addr">Address</label><input class="field" id="sd-addr" value="${esc(o.addr)}">
+    ${teamsPicker("all")}
+    <button class="btn" data-action="biz-setup-send">Submit for approval</button>
+    ${demoNote}</div>`;
+  if(o.status==="submitted") return `<div class="wrap">${header()}<p class="kicker">Business view</p>${signedIn}
+    <h2>Thanks, you’re almost live</h2>
+    <p class="lede">The program is reviewing your deal. We’ll text you when it’s on the pass.</p>
+    <dl class="meta"><dt>Deal</dt><dd><strong>${esc(o.deal)}</strong></dd><dt>Use</dt><dd>${LIMIT[o.limit]}</dd><dt>Details</dt><dd>${esc(o.fine)}</dd></dl>
+    ${demoNote}</div>`;
+  const myR = state.redemptions.filter(r=>(dealById(r.offerId)||{}).bizId===o.id);
+  const mine = myR.length;
+  const myDeals = ALLDEALS.filter(d=>d.bizId===o.id);
+  const [month,total] = BIZSTATS[o.id]||[0,0]; const m = month+mine, t = total+mine;
+  const now = Date.now();
+  const recent = [
+    ...myR.map(r=>({ts:r.ts,pass:state.passNo,deal:(dealById(r.offerId)||{}).deal})).reverse(),
+    ...(BIZSTATS[o.id] ? [{ts:now-2.2*3600e3,pass:"214"},{ts:now-26*3600e3,pass:"187"},{ts:now-31*3600e3,pass:"342"},{ts:now-3.1*86400e3,pass:"129"}] : [])
+  ].slice(0,5);
+  return `<div class="wrap">${header()}
+    <p class="kicker">Business view</p>
+    ${signedIn}
+    <div class="biz-head">${logo(o)}<div><div style="font-weight:700">${o.biz}</div><div class="small">${esc(o.addr)} · <button class="linkbtn" data-action="biz-info" style="padding:0;font-size:14px">Edit info</button></div></div></div>
+    ${o.paused?`<div class="supporting" style="margin-top:12px">⏸ All deals paused until ${fmtDay(new Date(o.paused+"T12:00"))}. Pass holders see them as paused.</div>`:""}
+    <h3 style="display:flex;justify-content:space-between;align-items:center">Your deals (${myDeals.length})<button class="copy" data-action="deal-new" style="margin:0">+ Add a deal</button></h3>
+    <div class="list">${myDeals.map(d=>{ const p = pendingFor(d.id); const st = !d.primary && d.dealStatus==="pending" ? ["Awaiting approval","used"] : p ? ["Change pending",""] : o.paused ? ["Paused","used"] : ["Live",""];
+      return `<button class="row" data-action="deal-edit" data-id="${d.id}" style="grid-template-columns:1fr auto">
+        <div><div class="deal">${esc(d.deal)}</div><div class="small">${LIMIT[d.limit]} · <b>${teamsText(d)}</b></div>
+        ${p?`<div class="small" style="margin-top:4px">Requested: ${p.proposed.remove?"remove this deal":`${esc(p.proposed.deal)} · ${LIMIT[p.proposed.limit]} · ${teamsText({sports:p.proposed.sports||d.sports})}`}</div>`:""}</div>
+        <span class="tag ${st[1]}">${st[0]}</span></button>`; }).join("")}</div>
+    <p class="small" style="margin-top:8px">Pick which teams each deal is for. A deal for one team, like “Team night for Volleyball,” only shows to fans who back that team.</p>
+    <div style="margin-top:10px">${o.paused ? `<button class="btn ghost" data-action="biz-resume">Resume all deals</button>` : `<button class="btn ghost" data-action="biz-pause">Pause all deals</button>`}</div>
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><b>${m}</b><span class="small">Visits this month</span></div>
+      <div class="stat"><b>${t}</b><span class="small">Visits this season</span></div>
+    </div>
+    <p class="small" style="margin-top:14px">Every visit is a pass holder who came in because of your deal, and they’re backing ${ORG} while they’re here.</p>
+    <h3>At the register</h3>
+    <p>Your cashier only has to look. The customer taps Redeem and shows a live screen with a ticking clock and moving stripes, so a screenshot won’t work.</p>
+    <button class="btn" data-action="biz-preview" data-id="${o.id}">See what your cashier sees</button>
+    <h3>Recent visits</h3>
+    ${recent.length ? `<div class="list hist">${recent.map(r=>{const d=new Date(r.ts);
+      return `<div class="row">${logo(o)}<div><div class="deal">Pass No. ${r.pass}</div>${r.deal?`<div class="small">${esc(r.deal)}</div>`:""}<div class="small">${fmtDay(d)}, ${d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}</div></div></div>`;}).join("")}</div>` : `<div class="list"><div class="empty">No visits yet. They’ll show up here as pass holders redeem your deal.</div></div>`}
+    <h3>How limits work</h3>
+    <p class="small">The app enforces the limit automatically, so a once-a-month deal can’t be used twice in a month. A pass can include one household member, and the limit is shared, so a couple gets one deal per month, not two.</p>
+    ${partners()}
+    ${demoNote}
+  </div>`;
+}
+
+/* ---------- Business editing ---------- */
+function pendingFor(id){ return state.pending.find(p=>p.type==="change" && p.offerId===id); }
+function bizStatusBox(o){
+  const p = pendingFor(o.id);
+  let out = "";
+  if(o.paused) out += `<div class="supporting" style="margin-top:12px">⏸ Paused until ${fmtDay(new Date(o.paused+"T12:00"))}. Pass holders see it as paused.</div>`;
+  if(p) out += `<div class="goal" style="margin-top:12px"><strong>Change awaiting approval</strong>
+      <p class="small" style="margin:6px 0 4px">${esc(p.proposed.deal)} · ${LIMIT[p.proposed.limit]}</p>
+      <p class="small" style="margin:0 0 6px">Pass holders keep seeing your current deal until it’s approved.</p>
+      <button class="linkbtn" data-action="biz-cancel" data-pid="${p.pid}">Withdraw request</button></div>`;
+  return out;
+}
+function sheetBizEdit(){
+  const o = OFFERS.find(x=>x.id===ui.biz); const p = pendingFor(o.id);
+  const d = p ? p.proposed : o;
+  openSheet(`<h2 style="margin-top:0">Edit your deal</h2>
+    <p class="small">Fine print and address update right away. Changing the deal itself goes to the program for approval, because pass holders bought the pass expecting it. Making it available more often updates right away.</p>
+    <label class="f" for="ed-deal">The deal</label><input class="field" id="ed-deal" value="${esc(d.deal)}">
+    <label class="f" for="ed-limit">How often</label>
+    <select class="field" id="ed-limit">${Object.entries(LIMIT).map(([k,v])=>`<option value="${k}"${k===d.limit?" selected":""}>${v}</option>`).join("")}</select>
+    <label class="f" for="ed-fine">Fine print</label><textarea class="field" id="ed-fine" rows="3">${esc(o.fine)}</textarea>
+    <label class="f" for="ed-addr">Address</label><input class="field" id="ed-addr" value="${esc(o.addr)}">
+    <button class="btn" data-action="biz-save">Save changes</button>
+    <button class="linkbtn" data-action="close" style="display:block;margin:12px auto 0">Cancel</button>`);
+}
+function teamsPicker(sel){
+  const all = !sel || sel==="all";
+  return `<label class="f">Which teams get this deal?</label>
+    <div class="list" style="margin-bottom:14px">
+      <label class="row" style="grid-template-columns:28px 1fr;cursor:pointer"><input type="checkbox" class="tm-all" ${all?"checked":""} style="width:20px;height:20px"><span class="deal">All ${SC.mascot} teams</span></label>
+      ${SPORTS.map(sp=>`<label class="row" style="grid-template-columns:28px 1fr;cursor:pointer"><input type="checkbox" class="tm" value="${sp.id}" ${!all&&sel.includes(sp.id)?"checked":""} ${all?"disabled":""} style="width:20px;height:20px"><span>${sp.icon} ${sp.name}</span></label>`).join("")}
+    </div>`;
+}
+function readTeams(){
+  const root = document.querySelector(".sheet") || document;
+  if(root.querySelector(".tm-all").checked) return "all";
+  const v = [...root.querySelectorAll(".tm:checked")].map(x=>x.value);
+  return v.length ? v : null;
+}
+function sheetDealEdit(id){
+  const d = id ? dealById(id) : null, p = id ? pendingFor(id) : null;
+  const cur = p && !p.proposed.remove ? Object.assign({}, d, p.proposed) : (d || {deal:"", limit:"monthly", fine:"", sports:"all"});
+  openSheet(`<h2 style="margin-top:0">${id?"Edit deal":"Add a deal"}</h2>
+    <p class="small">${id ? "Fine print updates right away. Making a deal smaller, less frequent or for fewer teams goes to the program for approval, because fans bought the pass expecting it. Making it better updates right away." : "New deals go live after the program approves them."}</p>
+    <label class="f" for="dl-deal">The deal</label><input class="field" id="dl-deal" value="${esc(cur.deal)}" placeholder="e.g. Team night: 15% off your whole order">
+    <label class="f" for="dl-limit">How often</label>
+    <select class="field" id="dl-limit">${Object.entries(LIMIT).map(([k,v])=>`<option value="${k}"${k===cur.limit?" selected":""}>${v}</option>`).join("")}</select>
+    ${teamsPicker(cur.sports)}
+    <label class="f" for="dl-fine">Fine print</label><textarea class="field" id="dl-fine" rows="2">${esc(cur.fine||"")}</textarea>
+    <p class="notice" id="dl-err" style="display:none"></p>
+    <button class="btn" data-action="deal-save" data-id="${id||""}">${id?"Save changes":"Submit for approval"}</button>
+    ${id && !d.primary ? `<button class="btn ghost" data-action="deal-remove" data-id="${id}" style="margin-top:10px">Remove this deal</button>` : ""}
+    ${p?`<button class="linkbtn" data-action="biz-cancel" data-pid="${p.pid}" style="display:block;margin:12px auto 0">Withdraw pending request</button>`:""}
+    <button class="linkbtn" data-action="close" style="display:block;margin:12px auto 0">Cancel</button>`);
+}
+function sheetBizInfo(){
+  const o = ALLBIZ.find(x=>x.id===ui.biz);
+  openSheet(`<h2 style="margin-top:0">Business info</h2>
+    <label class="f" for="bi-addr">Address</label><input class="field" id="bi-addr" value="${esc(o.addr)}">
+    <button class="btn" data-action="biz-info-save">Save</button>
+    <button class="linkbtn" data-action="close" style="display:block;margin:12px auto 0">Cancel</button>`);
+}
+function applyDeal(id, v){
+  const d = dealById(id);
+  if(d.primary) state.edits[d.bizId] = Object.assign({}, state.edits[d.bizId], v);
+  else Object.assign(state.deals.find(x=>x.id===id), v);
+}
+function teamsSuperset(nw, old){ if(nw==="all") return true; if(old==="all"||!old) return false; return old.every(x=>nw.includes(x)); }
+function sheetBizPause(){
+  const d = new Date(Date.now()+7*86400e3).toISOString().slice(0,10);
+  const min = new Date(Date.now()+86400e3).toISOString().slice(0,10);
+  const max = "2027-08-31";
+  openSheet(`<h2 style="margin-top:0">Pause your deal</h2>
+    <p class="small">Closed for a holiday or remodel? Pass holders will see the deal as paused, and it turns back on by itself.</p>
+    <label class="f" for="pz">Turn back on</label><input class="field" id="pz" type="date" value="${d}" min="${min}" max="${max}">
+    <button class="btn" data-action="biz-pause-save">Pause deal</button>
+    <button class="linkbtn" data-action="close" style="display:block;margin:12px auto 0">Cancel</button>`);
+}
+function toast(msg){
+  openSheet(`<div style="text-align:center"><div class="ok"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+    <p style="font-weight:700">${msg}</p><button class="btn" data-action="close">OK</button></div>`);
+}
+
+/* ---------- Admin ---------- */
+const BIZ_TAG = o => o.status==="invited" ? ["Waiting on deal form","used"] : o.status==="submitted" ? ["Ready to approve",""] : o.paused ? ["Paused","used"] : pendingFor(o.id) ? ["Change pending",""] : ["Live",""];
+function holders(){
+  const list = state.holders.map(h=>Object.assign(h,{self:false}));
+  if(state.purchased) list.unshift({self:true, passNo:state.passNo, name:state.name, email:state.email, team:state.team, member:state.member, redemptions:state.redemptions, log:state.selfLog});
+  return list;
+}
+function holderRows(){
+  const q = (ui.hq||"").trim().toLowerCase();
+  const list = holders().filter(h=>!q || (h.name+" "+h.email+" "+h.passNo+" "+(h.member?h.member.name:"")).toLowerCase().includes(q));
+  if(!list.length) return `<div class="empty">No pass holders match “${esc(ui.hq)}”.</div>`;
+  return list.map(h=>`<button class="row" data-action="adm-holder" data-pass="${h.passNo}" style="grid-template-columns:46px 1fr auto">
+    <span class="logo" style="background:var(--royal)" aria-hidden="true">${initials(h.name)}</span>
+    <div><div class="deal">${esc(h.name)}${h.member&&h.member.status==="active"?` + ${esc(h.member.name.split(" ")[0])}`:""}${h.self?'<span class="youbadge">you</span>':""}</div><div class="small">Pass No. ${h.passNo} · ${h.redemptions.length} used</div></div>
+    <span class="small">›</span></button>`).join("");
+}
+function viewAdmin(){
+  const changes = state.pending.filter(p=>dealById(p.offerId));
+  const ready = ALLBIZ.filter(o=>o.status==="submitted");
+  const n = changes.length + ready.length + (state.deals||[]).filter(d=>d.status==="pending").length;
+  return `<div class="wrap">${header()}
+    <p class="kicker">Admin · ${SC.name} ${SC.mascot}</p>
+    ${adminTeams()}
+
+    <h2>Approvals${n?` (${n})`:""}</h2>
+    ${ready.map(o=>`<div class="goal"><span class="tag">New deal</span>
+        <div class="biz-head" style="margin:10px 0">${logo(o)}<div><div style="font-weight:700">${o.biz}</div><div class="small">Submitted ${fmtDay(new Date(o.submitted))} by ${esc(o.owner)}</div></div></div>
+        <dl class="meta" style="margin:0 0 14px"><dt>Deal</dt><dd><strong>${esc(o.deal)}</strong></dd><dt>Use</dt><dd>${LIMIT[o.limit]}</dd><dt>Details</dt><dd>${esc(o.fine)}</dd><dt>Contract</dt><dd>${o.contract.level} · ${esc(o.contract.file)}</dd></dl>
+        <div class="row2"><button class="btn ghost" data-action="adm-new-decline" data-id="${o.id}">Send back</button><button class="btn" data-action="adm-new-approve" data-id="${o.id}">Approve</button></div></div>`).join("")}
+    ${(state.deals||[]).filter(d=>d.status==="pending").map(d=>{ const o = dealById(d.id);
+        return `<div class="goal"><span class="tag">Added deal</span>
+          <div class="biz-head" style="margin:10px 0">${logo(o)}<div><div style="font-weight:700">${o.biz}</div><div class="small">Requested ${fmtDay(new Date(d.ts||Date.now()))}</div></div></div>
+          <dl class="meta" style="margin:0 0 14px"><dt>Deal</dt><dd><strong>${esc(d.deal)}</strong></dd><dt>Use</dt><dd>${LIMIT[d.limit]}</dd><dt>For</dt><dd>${teamsText(o)}</dd><dt>Details</dt><dd>${esc(d.fine||"")}</dd></dl>
+          <div class="row2"><button class="btn ghost" data-action="adm-deal-decline" data-id="${d.id}">Decline</button><button class="btn" data-action="adm-deal-approve" data-id="${d.id}">Approve</button></div></div>`; }).join("")}
+    ${changes.map(p=>{ const o = dealById(p.offerId); if(!o) return "";
+        const pr = p.proposed;
+        return `<div class="goal"><span class="tag">${pr.remove?"Remove deal":"Deal change"}</span>
+          <div class="biz-head" style="margin:10px 0">${logo(o)}<div><div style="font-weight:700">${o.biz}</div><div class="small">Requested ${fmtDay(new Date(p.ts))}</div></div></div>
+          <dl class="meta" style="margin:0 0 14px"><dt>Now</dt><dd>${esc(o.deal)} · ${LIMIT[o.limit]} · ${teamsText(o)}</dd><dt>Wants</dt><dd><strong>${pr.remove ? "Take this deal off the pass" : `${esc(pr.deal)} · ${LIMIT[pr.limit]} · ${teamsText({sports:pr.sports||o.sports})}`}</strong></dd></dl>
+          <div class="row2"><button class="btn ghost" data-action="adm-decline" data-pid="${p.pid}">Decline</button><button class="btn" data-action="adm-approve" data-pid="${p.pid}">Approve</button></div></div>`;
+    }).join("")}
+    ${n ? "" : `<div class="list"><div class="empty">You’re all caught up.</div></div>`}
+
+    <h3>Pass holders</h3>
+    <input class="field search" id="hsearch" type="search" placeholder="Search name, email or pass number" value="${esc(ui.hq||"")}" aria-label="Search pass holders">
+    <div class="list" id="hlist">${holderRows()}</div>
+
+    <h3 style="display:flex;justify-content:space-between;align-items:center">Businesses (${ALLBIZ.length})</h3>
+    <button class="btn" data-action="adm-add-biz" style="margin-bottom:12px">Add a business</button>
+    <div class="list">${ALLBIZ.map(o=>{ const [tag,cls] = BIZ_TAG(o);
+      return `<button class="row" data-action="adm-biz" data-id="${o.id}">${logo(o)}<div><div class="biz">${o.biz}</div><div class="deal">${o.status==="invited"?"Deal not set up yet":esc(o.deal)}</div></div>
+      <span class="tag ${cls}">${tag}</span></button>`;}).join("")}</div>
+    <p class="small" style="margin-top:12px">Admins add each business with its signed agreement. The business gets a link to set up its deal, and it goes live after approval.</p>
+    ${brandingCard("school")}
+    ${themeCard("school")}
+    ${sponsorsCard()}
+    ${partners()}
+  </div>`;
+}
+function sheetAddBiz(){
+  openSheet(`<h2 style="margin-top:0">Add a business</h2>
+    <p class="small">We’ll send the owner a sign-in link to set up their deal. It goes live after you approve it.</p>
+    <label class="f" for="ab-biz">Business name</label><input class="field" id="ab-biz" value="Rodeo Steakhouse">
+    <label class="f" for="ab-cat">Category</label><select class="field" id="ab-cat">${CATS.slice(1).map(c=>`<option>${c}</option>`).join("")}</select>
+    <label class="f" for="ab-addr">Address</label><input class="field" id="ab-addr" value="618 Chief St">
+    <label class="f" for="ab-owner">Owner’s name</label><input class="field" id="ab-owner" value="Mike Dreher">
+    <label class="f" for="ab-contact">Owner’s email or mobile</label><input class="field" id="ab-contact" value="(308) 555-0110">
+    <h3 style="margin-top:6px">Contract</h3>
+    <label class="f" for="ab-level">Partnership level</label><select class="field" id="ab-level">${LEVELS.map(l=>`<option>${l}</option>`).join("")}</select>
+    <label class="f" for="ab-ends">Agreement ends</label><input class="field" id="ab-ends" type="date" value="2027-08-31">
+    <label class="f" for="ab-file">Signed agreement</label><input class="field" id="ab-file" type="file" accept=".pdf,image/*">
+    <button class="btn" data-action="adm-add-biz-save">Add and send deal form</button>
+    <button class="linkbtn" data-action="close" style="display:block;margin:12px auto 0">Cancel</button>`);
+}
+function sheetAdmBiz(id){
+  const o = ALLBIZ.find(x=>x.id===id); const [tag] = BIZ_TAG(o);
+  const c = o.contract || {level:"Community MVP",file:"Signed agreement on file",ends:"2027-08-31"};
+  openSheet(`<div class="biz-head" style="margin-top:0">${logo(o)}<div><div style="font-weight:700">${o.biz}</div><div class="small">${tag}</div></div></div>
+    <dl class="meta"><dt>Owner</dt><dd>${esc(o.owner||"Owner on file")}${o.contact?`<br><span class="small">${esc(o.contact)}</span>`:""}</dd>
+      <dt>Address</dt><dd>${esc(o.addr)}</dd><dt>Contract</dt><dd>${c.level}<br><span class="small">📄 ${esc(c.file)} · ends ${fmtDay(new Date(c.ends+"T12:00"))}</span></dd>
+      ${o.status==="invited"?`<dt>Deal</dt><dd>Form sent ${fmtDay(new Date(o.invited))}, not submitted yet</dd>`:`<dt>Deal</dt><dd>${esc(o.deal)} · ${LIMIT[o.limit]}</dd>`}</dl>
+    ${o.status==="invited"?`<button class="btn ghost" data-action="email" data-e="invite" data-id="${o.id}" style="margin-bottom:10px">Preview the email they got</button><button class="btn ghost" data-action="adm-resend" style="margin-bottom:10px">Resend deal form</button>`:""}
+    <a class="btn" href="#biz" data-action="adm-open" data-id="${o.id}">Open their business view</a>
+    <button class="linkbtn" data-action="close" style="display:block;margin:12px auto 0">Close</button>`);
+}
+function findHolder(p){ return holders().find(h=>h.passNo===p); }
+function sheetHolder(p, note){
+  const h = findHolder(p); ui.holder = p;
+  const hist = [...h.redemptions].map((r,i)=>({r,i})).reverse();
+  const logRows = (h.log||[]).slice().reverse();
+  openSheet(`<h2 style="margin-top:0">Pass No. ${h.passNo}</h2>
+    ${note?`<p class="supporting">${note}</p>`:""}
+    <label class="f" for="ho-name">Name</label><input class="field" id="ho-name" value="${esc(h.name)}">
+    <label class="f" for="ho-email">Email</label><input class="field" id="ho-email" value="${esc(h.email)}">
+    <label class="f" for="ho-team">Player credited</label><select class="field" id="ho-team">${TEAMS.map(t=>`<option${t===h.team?" selected":""}>${t}</option>`).join("")}</select>
+    <button class="btn ghost" data-action="ho-save">Save account changes</button>
+    <h3>Household</h3>
+    ${h.member ? `<div class="list"><div class="row" style="cursor:default;grid-template-columns:46px 1fr auto"><span class="logo" style="background:var(--royal)" aria-hidden="true">${initials(h.member.name)}</span><div><div class="deal">${esc(h.member.name)}</div><div class="small">${h.member.status==="active"?"Active":"Invite pending"}</div></div><button class="linkbtn" data-action="ho-rm-member">Remove</button></div></div>`
+      : `<p class="small">No household member.${h.self&&state.changesUsed?` <button class="linkbtn" data-action="ho-restore-change">Give back their household change</button>`:""}</p>`}
+    <h3>Redemptions</h3>
+    ${hist.length ? `<div class="list hist">${hist.map(({r,i})=>{const o=dealById(r.offerId)||{biz:"Removed deal",deal:"",color:"#888"}; const d=new Date(r.ts);
+      return `<div class="row" style="grid-template-columns:46px 1fr auto">${logo(o)}<div><div class="biz">${o.biz}</div><div class="deal">${esc(o.deal)}</div><div class="small">${fmtDay(d)}, ${d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}${r.by?` · ${esc(r.by.split(" ")[0])}`:""}</div></div>
+        <button class="copy" data-action="ho-undo" data-i="${i}" style="margin:0">Undo</button></div>`;}).join("")}</div>` : `<div class="list"><div class="empty">No deals used yet.</div></div>`}
+    <p class="small" style="margin-top:8px">Undo gives the deal back, for example if it was used by mistake or the cashier didn’t honor it.</p>
+    ${logRows.length?`<h3>Admin activity</h3><div class="list">${logRows.map(l=>`<div class="row" style="cursor:default;grid-template-columns:1fr"><div><div class="deal" style="font-weight:500">${esc(l.text)}</div><div class="small">${fmtDay(new Date(l.ts))} · by Admin</div></div></div>`).join("")}</div>`:""}
+    <button class="linkbtn" data-action="close" style="display:block;margin:16px auto 0">Done</button>`);
+}
+function sheetUndo(i){
+  const h = findHolder(ui.holder); const r = h.redemptions[i]; const o = dealById(r.offerId)||{biz:"Removed deal",deal:"",color:"#888"};
+  openSheet(`<h2 style="margin-top:0">Undo this redemption?</h2>
+    <p><strong>${o.biz}</strong>: ${esc(o.deal)}, used ${fmtDay(new Date(r.ts))}. ${esc(h.name.split(" ")[0])} will be able to use it again.</p>
+    <label class="f">Reason</label>
+    <div class="chips" role="radiogroup" aria-label="Reason">${["Used by mistake","Cashier didn’t honor it","Other"].map((x,k)=>`<button class="chip" data-action="undo-reason" data-r="${x}" aria-pressed="${k===0}">${x}</button>`).join("")}</div>
+    <div class="row2"><button class="btn ghost" data-action="ho-back">Cancel</button><button class="btn" data-action="ho-undo-confirm" data-i="${i}">Undo redemption</button></div>`);
+  ui.undoReason = "Used by mistake";
+}
+function holderLog(h, text){ const entry = {ts:Date.now(), text}; if(h.self) state.selfLog.push(entry); else h.log.push(entry); }
+
+/* ---------- Team branding uploads ---------- */
+function shrinkImage(file, max, type){
+  return new Promise((res, rej)=>{
+    const fr = new FileReader();
+    fr.onerror = rej;
+    fr.onload = ()=>{ const img = new Image(); img.onerror = rej;
+      img.onload = ()=>{ const sc = Math.min(1, max/Math.max(img.width,img.height));
+        const c = document.createElement("canvas"); c.width = Math.round(img.width*sc); c.height = Math.round(img.height*sc);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height); res(c.toDataURL(type, .82)); };
+      img.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+function loadImg(file){ return new Promise((res,rej)=>{ const fr = new FileReader(); fr.onerror = rej; fr.onload = ()=>{ const i = new Image(); i.onload = ()=>res(i); i.onerror = rej; i.src = fr.result; }; fr.readAsDataURL(file); }); }
+async function processPhoto(file){
+  const img = await loadImg(file);
+  const W = 1120, H = 600, sc = Math.min(1, W/img.width);
+  const c = document.createElement("canvas"); c.width = Math.round(img.width*sc); c.height = Math.round(img.height*sc);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  let q = .85, url = c.toDataURL("image/jpeg", q);
+  while(url.length*0.75 > 500*1024 && q > .4){ q -= .1; url = c.toDataURL("image/jpeg", q); }
+  const kb = Math.round(url.length*0.75/1024), ratio = img.width/img.height;
+  const notes = [];
+  if(img.width < W || img.height < H) notes.push(`it’s smaller than 1120 × 600, so it may look soft`);
+  if(Math.abs(ratio - W/H) > .25) notes.push(`it isn’t landscape 1120 × 600, so the edges will be trimmed to fit`);
+  return {url, msg:`Team photo updated (${c.width} × ${c.height}, ${kb} KB).${notes.length?` Heads up: ${notes.join(" and ")}.`:""}`};
+}
+async function uploadBrand(k, file, scope){
+  if(!file) return;
+  if(!/^image\//.test(file.type)){ toast("Please choose an image file."); return; }
+  try{
+    let url, msg;
+    if(k==="photo"){ const r = await processPhoto(file); url = r.url; msg = r.msg; }
+    else { url = await shrinkImage(file, 512, "image/png"); const im = await loadImg(file); msg = `Logo updated.${Math.abs(im.width/im.height-1)>.2?" Heads up: square logos look best.":""}`; }
+    const tg = brandTarget(scope); const prev = tg[k]; tg[k] = url; save();
+    if(!localStorage.getItem(KEY) || !localStorage.getItem(KEY).includes(url.slice(-40))){ tg[k] = prev; save(); toast("That image is too large for the demo. Try a smaller one."); return; }
+    render(); toast(msg);
+  }catch(e){ toast("Couldn’t read that image. Try a JPG or PNG."); }
+}
+
+/* ---------- Wallet + email previews ---------- */
+const FROM = "Home Field Advantage <passes@homefieldadvantage.deals>";
+function sheetWallet(w){
+  const near = OFFERS[0];
+  const fmtT = new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).replace(/ ?[AP]M/,"");
+  openSheet(`<h2 style="margin-top:0">${w==="apple"?"Apple":"Google"} Wallet</h2>
+    <p class="small">This is the card that gets added to their phone.</p>
+    <div class="wcard">
+      <div class="wtop"><span style="display:flex;align-items:center;gap:8px">${BR().logo?`<img src="${BR().logo}" alt="" style="width:26px;height:26px;object-fit:contain;background:#fff;border-radius:6px;padding:2px">`:""}Home Field Advantage</span><span>2026–27</span></div>
+      <div class="wnum">No. ${state.passNo}</div>
+      <div class="wf">
+        <div><span>Pass holder</span><b>${esc(state.name)}${state.member&&state.member.status==="active"?` + ${esc(state.member.name.split(" ")[0])}`:""}</b></div>
+        <div><span>Valid through</span><b>Aug 31, 2027</b></div>
+        <div style="grid-column:1/-1"><span>Supporting</span><b>${esc(state.team)} · ${SC.short}</b></div>
+      </div>
+      <div class="wopen">Tap to open your pass and redeem</div>
+    </div>
+    <h3 style="margin-top:0">Reminders near participating businesses</h3>
+    <div class="lock"><div class="ltime">${fmtT}</div>
+      <div class="notif"><i aria-hidden="true"></i><div><div class="nh"><span>Advantage Pass</span><span>now</span></div><strong>You’re near ${near.biz}</strong><br>${near.deal} with your pass.</div></div>
+    </div>
+    <p class="small">The card updates by itself when deals change. Redeeming still happens in the app, where the live screen stops screenshots from working.</p>
+    <p class="test">Demo preview. In the live app this button adds the real card to ${w==="apple"?"Apple Wallet":"Google Wallet"}.</p>
+    <button class="btn" data-action="close">Done</button>`);
+}
+function sheetEmail(kind, id){
+  const shield = `<svg width="22" height="25" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1 28 6v10c0 8-5.5 14-13 17C7.5 30 2 24 2 16V6z" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="1.5"/></svg>`;
+  let meta, body;
+  if(kind==="receipt"){
+    const first = esc(state.name.split(" ")[0]);
+    meta = `<b>From:</b> ${esc(FROM)}<br><b>To:</b> ${esc(state.email)}<br><b>Subject:</b> You’re Pass No. ${state.passNo}. Thanks for backing ${ORG}!`;
+    body = `<h4>Thanks, ${first}! You’re Pass No. ${state.passNo}.</h4>
+      <p>Your Advantage Pass is ready. Use it at ${bizNames(fanOffers()).length} local businesses through Aug 31, 2027.</p>
+      <table><tr><td>Advantage Pass 2026–27</td><td>$${PRICE}.00</td></tr><tr><td>Supporting</td><td>${esc(state.team)}</td></tr><tr><td>Program</td><td>${ORG}</td></tr><tr><td>Paid</td><td>Visa ending 4242</td></tr></table>
+      <a class="mbtn" href="#pass" data-action="close">Open my pass</a>
+      <p style="font-size:14px;color:#4b5563">This button signs you in on any phone. No password needed. Want your spouse or partner on the pass too? Add them from My pass.</p>`;
+  } else {
+    const o = ALLBIZ.find(x=>x.id===id);
+    meta = `<b>From:</b> ${esc(FROM)}<br><b>To:</b> ${esc(o.contact)}<br><b>Subject:</b> Set up your deal for the ${ORG} Advantage Pass`;
+    body = `<h4>Hi ${esc((o.owner||"there").split(" ")[0])}, welcome aboard!</h4>
+      <p>${ORG} added <strong>${esc(o.biz)}</strong> as a ${o.contract.level}. Thanks for backing the team!</p>
+      <p>Next step: tell pass holders what they get. It takes about two minutes, and the program approves it before it goes live.</p>
+      <a class="mbtn" href="#biz" data-action="adm-open" data-id="${o.id}">Set up my deal</a>
+      <p style="font-size:14px;color:#4b5563">This link signs you in to your business page, where you can see visits, pause your deal and request changes. No password needed.</p>`;
+  }
+  openSheet(`<h2 style="margin-top:0">Email preview</h2>
+    <div class="mailmeta">${meta}</div>
+    <div class="mail"><div class="mh">${BR().logo?`<img src="${BR().logo}" alt="">`:shield}${ORG}</div><div class="mb">${body}</div>
+      <div class="mf">Home Field Advantage · homefieldadvantage.deals<br>You’re getting this because of your Advantage Pass.</div></div>
+    <p class="test" style="margin-top:14px">Demo preview. In the live app this is sent automatically.</p>
+    <button class="btn" data-action="close">Done</button>`);
+}
+
+/* ---------- Household member ---------- */
+const MAX_CHANGES = 1;
+function householdCard(){
+  const m = state.member;
+  const rules = `<p class="small" style="margin:10px 0 0">One household member per pass. Deal limits are shared, and you can change this person once per season.</p>`;
+  if(!m){
+    return `<h3>Household</h3><div class="goal">
+      <strong>Add your spouse or partner</strong>
+      <p class="small" style="margin:6px 0 12px">They get the pass on their own phone, so they can redeem deals without you there.</p>
+      <button class="btn" data-action="hh-add">Add household member</button>
+      ${rules}</div>`;
+  }
+  if(m.status==="invited"){
+    return `<h3>Household</h3><div class="goal">
+      <strong>Invite sent to ${esc(m.name)}</strong>
+      <p class="small" style="margin:6px 0 12px">We texted a link to ${esc(m.contact)}. It works once, on one phone, and expires in 48 hours.</p>
+      <button class="btn ghost" data-action="hh-accept">Demo: accept as ${esc(m.name.split(" ")[0])}</button>
+      <button class="linkbtn" data-action="hh-remove" style="display:block;margin:10px auto 0">Cancel invite</button>
+      ${rules}</div>`;
+  }
+  const canChange = state.changesUsed < MAX_CHANGES;
+  return `<h3>Household</h3><div class="list"><div class="row" style="cursor:default;grid-template-columns:46px 1fr auto">
+      <span class="logo" style="background:var(--royal)" aria-hidden="true">${initials(m.name)}</span>
+      <div><div class="deal">${esc(m.name)}</div><div class="small">Active on their phone since ${fmtDay(new Date(m.ts))}</div></div>
+      <span class="tag">Household</span></div></div>
+    ${canChange ? `<button class="linkbtn" data-action="hh-remove">Remove ${esc(m.name.split(" ")[0])}</button>` : `<p class="small" style="margin-top:10px">You’ve used your one change for this season.</p>`}
+    ${rules}`;
+}
+function sheetHousehold(){
+  openSheet(`<h2 style="margin-top:0">Add a household member</h2>
+    <p class="small">Add one spouse or partner who lives with you. They’ll get their own sign-in, and your deal limits are shared.</p>
+    <label class="f" for="hn">Their full name</label><input class="field" id="hn" autocomplete="off" value="Sam Ellis">
+    <label class="f" for="hc">Their mobile number</label><input class="field" id="hc" type="tel" inputmode="tel" value="(308) 555-0142">
+    <label style="display:flex;gap:10px;align-items:flex-start;margin:0 0 16px;font-size:15px"><input type="checkbox" id="hok" style="margin-top:4px;width:20px;height:20px">
+      <span>This person is my spouse or partner and lives at my address. I understand I can change this once per season.</span></label>
+    <button class="btn" data-action="hh-send">Send invite</button>
+    <button class="linkbtn" data-action="close" style="display:block;margin:12px auto 0">Cancel</button>`);
+}
+
+/* ---------- Sheets ---------- */
+function openSheet(html){
+  document.getElementById("layer").innerHTML = `<div class="scrim" data-action="scrim"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`;
+  const f = document.querySelector(".sheet button, .sheet input");
+  if(f) f.focus({preventScroll:true});
+}
+function closeSheet(){ document.getElementById("layer").innerHTML = ""; }
+
+function sheetCheckout(){
+  openSheet(`<h2 style="margin-top:0">Checkout</h2>
+    <p class="small">Advantage Pass 2026–27, crediting ${esc(ui.team)}.</p>
+    <label class="f" for="nm">Full name</label><input class="field" id="nm" autocomplete="name" value="Jordan Ellis">
+    <label class="f" for="em">Email</label><input class="field" id="em" type="email" autocomplete="email" value="jordan@example.com">
+    <label class="f" for="cc">Card</label><input class="field" id="cc" value="4242 4242 4242 4242   12/28   123" inputmode="numeric">
+    <p class="test">Test mode. In the real app this is Stripe Checkout, and no card is charged here.</p>
+    <button class="btn" data-action="pay" id="paybtn">Pay $${PRICE}.00</button>
+    <button class="linkbtn" data-action="close" style="display:block;margin:12px auto 0">Cancel</button>`);
+}
+
+function sheetSuccess(){
+  openSheet(`<div style="text-align:center">
+    <div class="ok"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+    <h2 style="margin-top:0">Pass No. ${state.passNo} is yours</h2>
+    <p>$${PRICE} goes to ${esc(state.team)}. We emailed your receipt and sign-in link to ${esc(state.email)}.</p>
+    <button class="linkbtn" data-action="email" data-e="receipt" style="display:block;margin:-4px auto 14px">See the email</button>
+    <a class="btn" href="#offers" data-action="close">Browse offers</a></div>`);
+}
+
+function sheetOffer(id){
+  const o = OFFERS.find(x=>x.id===id); const s = status(o);
+  let cta;
+  if(s.paused) cta = `<p class="notice">${s.msg}</p><button class="btn" disabled>Redeem in store</button>`;
+  else if(s.locked) cta = `<a class="btn" href="#pass" data-action="close">Get a pass to redeem</a>`;
+  else if(!s.ok) cta = `<p class="notice">${s.msg}</p><button class="btn" disabled>Redeem in store</button>`;
+  else cta = `<button class="btn" data-action="redeem-start" data-id="${o.id}">Redeem in store</button>`;
+  openSheet(`${logo(o)}
+    <div class="bigdeal">${o.deal}</div>
+    <div style="font-weight:700">${o.biz}</div>
+    <dl class="meta"><dt>Use</dt><dd>${LIMIT[o.limit]}</dd><dt>For</dt><dd>${teamsText(o)}</dd><dt>Where</dt><dd>${o.addr}</dd><dt>Details</dt><dd>${o.fine}</dd><dt>Expires</dt><dd>Aug 31, 2027</dd></dl>
+    ${cta}
+    <button class="linkbtn" data-action="close" style="display:block;margin:12px auto 0">Close</button>`);
+}
+
+function sheetConfirm(id){
+  const o = OFFERS.find(x=>x.id===id);
+  let use = o.limit==="once" ? "This uses your one-time deal." : o.limit==="monthly" ? "This uses this month’s deal." : "You can use this deal every visit.";
+  const m = state.member && state.member.status==="active" ? state.member : null;
+  if(m && o.limit!=="unlimited") use = use.replace("your","your household’s").replace("this month’s deal","this month’s deal for your household");
+  openSheet(`<h2 style="margin-top:0">Ready at the register?</h2>
+    <p>Tap Redeem while the cashier at <strong>${o.biz}</strong> is watching. ${use}</p>
+    ${m ? `<label class="f">Who’s at the register?</label><div class="chips" role="radiogroup" aria-label="Who is redeeming">
+      <button class="chip" data-action="who" data-who="${esc(state.name)}" aria-pressed="${ui.who!==m.name}">${esc(state.name.split(" ")[0])}</button>
+      <button class="chip" data-action="who" data-who="${esc(m.name)}" aria-pressed="${ui.who===m.name}">${esc(m.name.split(" ")[0])}</button></div>` : ""}
+    <div class="row2"><button class="btn ghost" data-action="close">Not yet</button><button class="btn" data-action="redeem-confirm" data-id="${o.id}">Redeem</button></div>`);
+}
+
+/* ---------- Redemption screen ---------- */
+function showRedeemed(id, sample){
+  const o = OFFERS.find(x=>x.id===id);
+  const last = state.redemptions[state.redemptions.length-1];
+  const who = last && last.by ? last.by : state.name;
+  const passLine = sample ? "Pass No. 214, Jordan Ellis" : `Pass No. ${state.passNo}, ${esc(who)}${who!==state.name?` <span style="opacity:.8">(household)</span>`:""}`;
+  closeSheet();
+  const el = document.createElement("div");
+  el.className = "redeem"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Deal redeemed");
+  el.innerHTML = `<div class="check"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" style="stroke:var(--c-main)" stroke-width="3" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+    <div class="r-biz">${o.biz}</div>
+    <div class="r-deal">${o.deal}</div>
+    <div class="clock" id="clock" aria-live="off"></div>
+    <div class="r-date" id="rdate"></div>
+    <div class="r-pass">${passLine}</div>
+    <button class="btn" data-action="done">Done</button>
+    <div class="hint">On a real redemption the clock ticks and the stripes move. A screenshot can’t.</div>`;
+  document.getElementById("layer").appendChild(el);
+  const tick = ()=>{ const n=new Date();
+    document.getElementById("clock").textContent = n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit"});
+    document.getElementById("rdate").textContent = n.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}); };
+  tick(); clockTimer = setInterval(tick,1000);
+  el.querySelector(".btn").focus();
+}
+
+/* ---------- Routing & events ---------- */
+function route(){
+  const h = location.hash.slice(1);
+  ui.view = ["offers","pass","coach","biz","admin"].includes(h) ? h : (state.purchased ? "offers" : "pass");
+  render();
+}
+function render(){
+  if(ui.themeDraft && !["coach","admin"].includes(ui.view)){ ui.themeDraft = null; setThemeVars(themeFor(SPORT ? SPORT.id : "school")); }
+  const app = document.getElementById("app");
+  const body = ui.view==="offers" ? viewOffers() : ui.view==="coach" ? viewCoach() : ui.view==="biz" ? viewBiz() : ui.view==="admin" ? viewAdmin() : (state.purchased ? viewPass() : viewBuy());
+  app.innerHTML = roleBar() + body;
+  document.querySelector(".tabs").hidden = ["coach","biz","admin"].includes(ui.view);
+  document.querySelectorAll("input.tpick").forEach(el=>el.addEventListener("input", e=>{
+    const scope = el.dataset.scope; const base = (ui.themeDraft && ui.themeDraft.scope===scope) ? ui.themeDraft.th : themeFor(scope);
+    ui.themeDraft = {scope, th:Object.assign({}, base, {[el.dataset.k]:e.target.value})};
+    setThemeVars(ui.themeDraft.th);
+    const hint = el.parentElement.querySelector(".small"); if(hint) hint.textContent = hint.textContent.replace(/#[0-9A-F]{6}$/i, e.target.value.toUpperCase());
+  }));
+  const iu = document.getElementById("ics-up");
+  if(iu) iu.addEventListener("change", e=>{ const f = e.target.files[0]; if(!f) return; const fr = new FileReader(); fr.onload = ()=>sheetImport(parseICS(String(fr.result), SPORT)); fr.readAsText(f); e.target.value=""; });
+  const cu = document.getElementById("csv-up");
+  if(cu) cu.addEventListener("change", e=>{ const f = e.target.files[0]; if(!f) return; const fr = new FileReader(); fr.onload = ()=>sheetImport(importCSV(String(fr.result))); fr.readAsText(f); e.target.value=""; });
+  document.querySelectorAll("input.sp-up").forEach(el=>el.addEventListener("change", async e=>{
+    const f = e.target.files[0]; if(!f) return;
+    try{ const url = await shrinkImage(f, 480, "image/png"); spSlot(el.dataset.slot).logo = url; save(); render(); toast("Logo updated."); }
+    catch(err){ toast("Couldn’t read that image. Try a JPG or PNG."); }
+  }));
+  document.querySelectorAll("input.sp-name").forEach(el=>el.addEventListener("change", e=>{ spSlot(el.dataset.slot).name = clean(e.target.value); save(); }));
+  document.querySelectorAll("input.up").forEach(el=>el.addEventListener("change", e=>uploadBrand(el.dataset.k, e.target.files[0], el.dataset.scope)));
+  const hs = document.getElementById("hsearch");
+  if(hs) hs.addEventListener("input", e=>{ ui.hq=e.target.value; document.getElementById("hlist").innerHTML = holderRows(); });
+  document.getElementById("tab-offers").setAttribute("aria-current", ui.view==="offers"?"page":"false");
+  document.getElementById("tab-pass").setAttribute("aria-current", ui.view==="pass"?"page":"false");
+  document.getElementById("tab-pass").lastChild.textContent = state.purchased ? "My pass" : "Get a pass";
+  const team = document.getElementById("team");
+  if(team) team.addEventListener("change", e=>ui.team=e.target.value);
+  const q = document.getElementById("q");
+  if(q) q.addEventListener("input", e=>{ ui.q=e.target.value; document.getElementById("list").innerHTML = offerRows(); });
+}
+
+document.addEventListener("click", e=>{
+  const t = e.target.closest("[data-action]"); if(!t) return;
+  const a = t.dataset.action;
+  if(a==="scrim"){ if(e.target===t) closeSheet(); return; }
+  if(a==="close"){ closeSheet(); return; }
+  if(a==="tour"){ wStep=0; renderWelcome(); return; }
+  if(a==="w-next"){ if(wStep<SLIDES.length-1){ wStep++; renderWelcome(); } else closeSheet(); return; }
+  if(a==="w-back"){ if(wStep>0){ wStep--; renderWelcome(); } else closeSheet(); return; }
+  if(a==="checkout"){ sheetCheckout(); }
+  if(a==="pay"){
+    const name = document.getElementById("nm").value.trim(), email = document.getElementById("em").value.trim();
+    if(!name || !email.includes("@")){ alert("Enter your name and a valid email to continue."); return; }
+    t.disabled = true; t.textContent = "Processing…";
+    setTimeout(()=>{
+      Object.assign(state,{purchased:true,name,email,team:ui.team,passNo:String(100+Math.floor(Math.random()*900)),redemptions:[]});
+      save(); render(); sheetSuccess();
+    },900);
+  }
+  if(a==="cat"){ ui.cat = t.dataset.cat; render(); }
+  if(a==="offer"){ sheetOffer(t.dataset.id); }
+  if(a==="redeem-start"){ sheetConfirm(t.dataset.id); }
+  if(a==="redeem-confirm"){
+    const m = state.member && state.member.status==="active"; const by = m && ui.who===state.member.name ? state.member.name : state.name;
+    state.redemptions.push({offerId:t.dataset.id, ts:Date.now(), by}); save();
+    showRedeemed(t.dataset.id);
+  }
+  if(a==="biz-edit"){ sheetDealEdit(ui.biz); return; }
+  if(a==="deal-new"){ sheetDealEdit(null); return; }
+  if(a==="deal-edit"){ sheetDealEdit(t.dataset.id); return; }
+  if(a==="biz-info"){ sheetBizInfo(); return; }
+  if(a==="biz-info-save"){ state.edits[ui.biz] = Object.assign({}, state.edits[ui.biz], {addr:clean(document.getElementById("bi-addr").value)}); save(); render(); closeSheet(); return; }
+  if(a==="deal-save"){
+    const err = m=>{ const e = document.getElementById("dl-err"); e.textContent = m; e.style.display = "block"; };
+    const deal = clean(document.getElementById("dl-deal").value), limit = document.getElementById("dl-limit").value, fine = clean(document.getElementById("dl-fine").value), sports = readTeams();
+    if(!deal) return err("Describe the deal.");
+    if(!sports) return err("Pick at least one team, or All teams.");
+    const id = t.dataset.id;
+    if(!id){
+      state.deals.push({id:"d"+Date.now(), bizId:ui.biz, deal, limit, fine, value:5, sports, status:"pending", ts:Date.now()});
+      save(); render(); toast("Sent for approval. It goes live once the program approves it."); return;
+    }
+    const d = dealById(id);
+    if(!d.primary && d.dealStatus==="pending"){ applyDeal(id,{deal,limit,fine,sports}); save(); render(); toast("Updated. Still waiting for approval."); return; }
+    applyDeal(id,{fine});
+    state.pending = state.pending.filter(p=>!(p.type==="change" && p.offerId===id));
+    let msg = "Saved. Your changes are live.";
+    const same = deal===d.deal && limit===d.limit && JSON.stringify(sports)===JSON.stringify(d.sports);
+    const better = deal===d.deal && GENEROSITY[limit]>=GENEROSITY[d.limit] && teamsSuperset(sports, d.sports);
+    if(!same && better){ applyDeal(id,{limit, sports}); msg = "Saved. Your deal now reaches more fans."; }
+    else if(!same){ state.pending.push({pid:"p"+Date.now(), type:"change", offerId:id, ts:Date.now(), proposed:{deal,limit,sports}}); msg = "Sent for approval. Your current deal stays up until it’s approved."; }
+    save(); render(); toast(msg); return;
+  }
+  if(a==="deal-remove"){
+    const d = dealById(t.dataset.id);
+    if(d.dealStatus==="pending"){ state.deals = state.deals.filter(x=>x.id!==d.id); save(); render(); closeSheet(); return; }
+    state.pending = state.pending.filter(p=>!(p.type==="change" && p.offerId===d.id));
+    state.pending.push({pid:"p"+Date.now(), type:"change", offerId:d.id, ts:Date.now(), proposed:{remove:true}});
+    save(); render(); toast("Sent for approval. The deal stays up until it’s approved."); return;
+  }
+  if(a==="adm-deal-approve"){ state.deals.find(x=>x.id===t.dataset.id).status = "live"; save(); render(); return; }
+  if(a==="adm-deal-decline"){ state.deals = state.deals.filter(x=>x.id!==t.dataset.id); save(); render(); return; }
+  if(a==="biz-save"){
+    const o = OFFERS.find(x=>x.id===ui.biz);
+    const deal = clean(document.getElementById("ed-deal").value), limit = document.getElementById("ed-limit").value;
+    const fine = clean(document.getElementById("ed-fine").value), addr = clean(document.getElementById("ed-addr").value);
+    if(!deal){ document.getElementById("ed-deal").focus(); return; }
+    const e = state.edits[o.id] = Object.assign({}, state.edits[o.id], {fine, addr});
+    const base = {deal:o.deal, limit:o.limit};
+    state.pending = state.pending.filter(p=>!(p.type==="change" && p.offerId===o.id));
+    let msg = "Saved. Your changes are live.";
+    if(deal===base.deal && limit!==base.limit && GENEROSITY[limit]>GENEROSITY[base.limit]){ e.limit = limit; msg = "Saved. Your deal is now available more often."; }
+    else if(deal!==base.deal || limit!==base.limit){ state.pending.push({pid:"p"+Date.now(), type:"change", offerId:o.id, ts:Date.now(), proposed:{deal,limit}}); msg = "Sent for approval. Your current deal stays up until it’s approved."; }
+    save(); render(); toast(msg); return;
+  }
+  if(a==="biz-cancel"){ state.pending = state.pending.filter(p=>p.pid!==t.dataset.pid); save(); render(); return; }
+  if(a==="biz-pause"){ sheetBizPause(); return; }
+  if(a==="biz-pause-save"){
+    const v = document.getElementById("pz").value; if(!v) return;
+    state.edits[ui.biz] = Object.assign({}, state.edits[ui.biz], {paused:v}); save(); render(); toast(`Paused until ${fmtDay(new Date(v+"T12:00"))}.`); return;
+  }
+  if(a==="biz-resume"){ state.edits[ui.biz] = Object.assign({}, state.edits[ui.biz], {paused:null}); save(); render(); return; }
+  if(a==="biz-setup-send"){
+    const o = state.added.find(x=>x.id===ui.biz); const g = id=>clean(document.getElementById(id).value);
+    const deal = g("sd-deal"); if(!deal){ document.getElementById("sd-deal").focus(); return; }
+    const allB = document.querySelector(".tm-all"); const tms = allB.checked ? "all" : [...document.querySelectorAll(".tm:checked")].map(x=>x.value);
+    Object.assign(o,{sports: tms.length ? tms : "all", deal, limit:document.getElementById("sd-limit").value, fine:g("sd-fine")||"See store for details.", addr:g("sd-addr")||o.addr, status:"submitted", submitted:Date.now()});
+    save(); render(); window.scrollTo(0,0); return;
+  }
+  if(a==="adm-approve" || a==="adm-decline"){
+    const p = state.pending.find(x=>x.pid===t.dataset.pid); if(!p) return;
+    state.pending = state.pending.filter(x=>x!==p);
+    if(a==="adm-approve"){
+      if(p.proposed.remove) state.deals = state.deals.filter(x=>x.id!==p.offerId);
+      else applyDeal(p.offerId, Object.assign({deal:p.proposed.deal, limit:p.proposed.limit}, p.proposed.sports?{sports:p.proposed.sports}:{}));
+    }
+    save(); render(); return;
+  }
+  if(a==="adm-new-approve" || a==="adm-new-decline"){
+    const o = state.added.find(x=>x.id===t.dataset.id);
+    if(a==="adm-new-approve") o.status = "live"; else { o.status = "invited"; o.invited = Date.now(); }
+    save(); render(); return;
+  }
+  if(a==="adm-add-biz"){ sheetAddBiz(); return; }
+  if(a==="adm-add-biz-save"){
+    const g = id=>clean(document.getElementById(id).value);
+    const f = document.getElementById("ab-file").files[0];
+    const o = {id:"n"+Date.now(), biz:g("ab-biz"), cat:document.getElementById("ab-cat").value, addr:g("ab-addr"), owner:g("ab-owner"), contact:g("ab-contact"),
+      color:NEW_COLORS[state.added.length%NEW_COLORS.length], value:5, status:"invited", invited:Date.now(),
+      contract:{level:document.getElementById("ab-level").value, ends:document.getElementById("ab-ends").value||"2027-08-31", file:f?clean(f.name):"Agreement (no file attached)"}};
+    if(!o.biz || !o.contact){ document.getElementById(!o.biz?"ab-biz":"ab-contact").focus(); return; }
+    state.added.push(o); save(); render(); toast(`${o.biz} added. We sent ${esc(o.owner||"the owner")} a link to set up their deal.`); return;
+  }
+  if(a==="adm-biz"){ sheetAdmBiz(t.dataset.id); return; }
+  if(a==="adm-resend"){ toast("Deal form sent again."); return; }
+  if(a==="adm-open"){ ui.biz = t.dataset.id; closeSheet(); return; }
+  if(a==="adm-holder"){ sheetHolder(t.dataset.pass); return; }
+  if(a==="ho-back"){ sheetHolder(ui.holder); return; }
+  if(a==="ho-save"){
+    const h = findHolder(ui.holder); const g = id=>clean(document.getElementById(id).value);
+    const nv = {name:g("ho-name")||h.name, email:g("ho-email")||h.email, team:document.getElementById("ho-team").value};
+    const changed = Object.keys(nv).filter(k=>nv[k]!==h[k]);
+    if(!changed.length){ sheetHolder(ui.holder,"Nothing changed."); return; }
+    const target = h.self ? state : state.holders.find(x=>x.passNo===h.passNo);
+    changed.forEach(k=>target[k]=nv[k]);
+    holderLog(h, `Updated ${changed.map(k=>k==="team"?"player credited":k).join(", ")}`);
+    save(); render(); sheetHolder(ui.holder,"Account updated."); return;
+  }
+  if(a==="ho-rm-member"){
+    const h = findHolder(ui.holder); const nm = h.member.name;
+    if(h.self) state.member = null; else state.holders.find(x=>x.passNo===h.passNo).member = null;
+    holderLog(h, `Removed household member ${nm}`); save(); render(); sheetHolder(ui.holder, `${esc(nm)} removed.`); return;
+  }
+  if(a==="ho-restore-change"){ state.changesUsed = 0; holderLog(findHolder(ui.holder),"Gave back household change"); save(); render(); sheetHolder(ui.holder,"They can change their household member again."); return; }
+  if(a==="ho-undo"){ sheetUndo(+t.dataset.i); return; }
+  if(a==="undo-reason"){ ui.undoReason = t.dataset.r; document.querySelectorAll('[data-action="undo-reason"]').forEach(b=>b.setAttribute("aria-pressed", b===t)); return; }
+  if(a==="ho-undo-confirm"){
+    const h = findHolder(ui.holder); const i = +t.dataset.i; const r = h.redemptions[i]; const o = dealById(r.offerId)||{biz:"Removed deal",deal:"",color:"#888"};
+    h.redemptions.splice(i,1);
+    holderLog(h, `Undid ${o.biz} (${fmtDay(new Date(r.ts))}): ${ui.undoReason}`);
+    save(); render(); sheetHolder(ui.holder, `${o.biz} deal given back.`); return;
+  }
+  if(a==="lead-send"){
+    const g = id=>clean(document.getElementById(id).value);
+    if(!g("ld-name") || !g("ld-contact")){ document.getElementById(!g("ld-name")?"ld-name":"ld-contact").focus(); return; }
+    document.getElementById("lead").innerHTML = `<strong>Thanks, ${esc(g("ld-name").split(" ")[0])}!</strong><p class="small" style="margin:6px 0 0">We’ll be in touch about ${esc(g("ld-school")||"your program")} soon. (Demo: this form doesn’t send yet.)</p>`;
+    return;
+  }
+  if(a==="theme-save"){
+    const scope = t.dataset.scope; state.theme = state.theme||{};
+    if(ui.themeDraft && ui.themeDraft.scope===scope) state.theme[scope] = ui.themeDraft.th;
+    ui.themeDraft = null; save(); setThemeVars(themeFor(SPORT ? SPORT.id : "school")); render(); toast("Colors saved."); return;
+  }
+  if(a==="theme-reset"){
+    const scope = t.dataset.scope; state.theme = state.theme||{}; delete state.theme[scope];
+    ui.themeDraft = null; save(); setThemeVars(themeFor(SPORT ? SPORT.id : "school")); render(); return;
+  }
+  if(a==="sp-add"){ SP().partners.push({}); save(); render(); return; }
+  if(a==="sp-rm"){ const slot = t.dataset.slot; if(slot==="presenting") SP().presenting = {}; else SP().partners.splice(+slot.slice(1),1); save(); render(); return; }
+  if(a==="brand-rm"){ delete brandTarget(t.dataset.scope)[t.dataset.k]; save(); render(); return; }
+  if(a==="sched"){ sheetSchedule(); return; }
+  if(a==="ical-save"){
+    let url = clean(document.getElementById("ical-url").value).replace(/^webcal:\/\//i,"https://");
+    if(!/^https:\/\/\S+$/i.test(url)){ toast("Paste the full calendar link. It starts with webcal:// or https://"); return; }
+    state.ical = state.ical||{}; state.ical[SPORT.id] = {url, last:null}; save(); render();
+    syncICal(true); return;
+  }
+  if(a==="ical-sync"){ syncICal(false); return; }
+  if(a==="ical-unlink"){ delete state.ical[SPORT.id]; save(); render(); return; }
+  if(a==="rp-open" || a==="rp-back"){ sheetPasteRoster(); return; }
+  if(a==="rp-preview"){ sheetRosterPreview(parseRoster(document.getElementById("rp-text").value)); return; }
+  if(a==="rp-apply"){
+    const incoming = ui.pendingRoster||[], ro = rosterOf(SPORT), byNum = {}; ro.forEach(p=>byNum[p.num]=p);
+    if(t.dataset.mode==="replace"){
+      const next = incoming.map(p=>{ const old = byNum[p.num]; if(old){ const oldL = playerLabel(SPORT,old); const np = Object.assign({}, old, {name:p.name}); relabel(oldL, playerLabel(SPORT,np)); return np; } return {id:"p"+Date.now()+p.num, num:p.num, name:p.name, sold:0}; });
+      ro.filter(p=>!incoming.some(x=>x.num===p.num)).forEach(p=>{ const fk = (state.fundExtra = state.fundExtra||{}); fk[SPORT.id] = (fk[SPORT.id]||0) + (p.sold||0); relabel(playerLabel(SPORT,p), fundLabel(SPORT)); });
+      state.roster[SPORT.id] = next;
+    } else {
+      incoming.forEach(p=>{ const old = byNum[p.num]; if(old){ const oldL = playerLabel(SPORT,old); old.name = p.name; relabel(oldL, playerLabel(SPORT,old)); } else ro.push({id:"p"+Date.now()+p.num, num:p.num, name:p.name, sold:0}); });
+    }
+    ui.pendingRoster = null; rebuildTeams(); save(); render(); toast(`Roster updated: ${rosterOf(SPORT).length} players.`); return;
+  }
+  if(a==="ev-add"){ sheetEvent(null); return; }
+  if(a==="ev-edit"){ sheetEvent(t.dataset.id); return; }
+  if(a==="ev-save"){
+    const g = id=>document.getElementById(id).value; const err = m=>{ const e = document.getElementById("ev-err"); e.textContent = m; e.style.display = "block"; };
+    const ev = {date:g("ev-date"), time:g("ev-time"), opponent:clean(g("ev-opp")), homeAway:g("ev-ha"), type:g("ev-type"), location:clean(g("ev-loc")), result:clean(g("ev-res")), notes:clean(g("ev-notes"))};
+    if(!normDate(ev.date)) return err("Pick a date.");
+    if(!ev.opponent) return err("Enter the opponent or event name.");
+    scheduleOf(SPORT); const list = state.schedule[SPORT.id];
+    if(t.dataset.id) Object.assign(list.find(x=>x.id===t.dataset.id), ev); else list.push(Object.assign({id:"e"+Date.now()}, ev));
+    save(); render(); closeSheet(); return;
+  }
+  if(a==="ev-del"){ state.schedule[SPORT.id] = state.schedule[SPORT.id].filter(x=>x.id!==t.dataset.id); save(); render(); closeSheet(); return; }
+  if(a==="csv-template"){ downloadTemplate(); return; }
+  if(a==="csv-apply"){
+    scheduleOf(SPORT); const evs = ui.pendingImport||[];
+    state.schedule[SPORT.id] = t.dataset.mode==="replace" ? evs : state.schedule[SPORT.id].concat(evs);
+    ui.pendingImport = null; save(); render(); toast(`${evs.length} event${evs.length===1?"":"s"} ${t.dataset.mode==="replace"?"now make up your schedule":"added to your schedule"}.`); return;
+  }
+  if(a==="ro-add"){ sheetPlayer(null); return; }
+  if(a==="ro-edit"){ sheetPlayer(t.dataset.id); return; }
+  if(a==="ro-save"){
+    const num = clean(document.getElementById("pl-num").value).replace(/^#/,""), name = clean(document.getElementById("pl-name").value), contact = clean(document.getElementById("pl-contact").value);
+    const err = m=>{ const e = document.getElementById("pl-err"); e.textContent = m; e.style.display = "block"; };
+    if(!/^\d{1,3}$/.test(num)) return err("Enter a jersey number, like 22.");
+    if(!name) return err("Enter the player’s name.");
+    const ro = rosterOf(SPORT), id = t.dataset.id;
+    if(ro.some(x=>x.num===String(+num) && x.id!==id)) return err(`#${+num} is already on the roster.`);
+    if(id){ const p = ro.find(x=>x.id===id); const oldL = playerLabel(SPORT,p); Object.assign(p,{num:String(+num), name, contact}); relabel(oldL, playerLabel(SPORT,p)); }
+    else ro.push({id:"p"+Date.now(), num:String(+num), name, contact, sold:0});
+    rebuildTeams(); save(); render(); closeSheet(); return;
+  }
+  if(a==="ro-remove"){
+    const ro = rosterOf(SPORT), p = ro.find(x=>x.id===t.dataset.id);
+    // keep their sales in the team total by moving them to the team fund
+    const fundKeep = (state.fundExtra = state.fundExtra||{}); fundKeep[SPORT.id] = (fundKeep[SPORT.id]||0) + (p.sold||0);
+    relabel(playerLabel(SPORT,p), fundLabel(SPORT));
+    state.roster[SPORT.id] = ro.filter(x=>x!==p); rebuildTeams(); save(); render(); closeSheet(); return;
+  }
+  if(a==="adm-team"){ sheetTeam(t.dataset.id); return; }
+  if(a==="co-save"){
+    const nm = clean(document.getElementById("co-name").value), ct = clean(document.getElementById("co-contact").value);
+    if(!nm){ document.getElementById("co-name").focus(); return; }
+    state.coaches[t.dataset.id] = {name:nm, contact:ct}; save(); render(); sheetTeam(t.dataset.id); return;
+  }
+  if(a==="co-invite"){ const sp = SPORTS.find(x=>x.id===t.dataset.id); toast(`Sign-in link sent to ${esc(coachOf(sp).contact)}. It opens the ${sp.name} dashboard only.`); return; }
+  if(a==="cs-send"){ toast("If that matches a coach on file, a sign-in link is on its way."); return; }
+  if(a==="wallet"){ sheetWallet(t.dataset.w); return; }
+  if(a==="email"){ sheetEmail(t.dataset.e, t.dataset.id); return; }
+  if(a==="hh-add"){ sheetHousehold(); return; }
+  if(a==="hh-send"){
+    const n = document.getElementById("hn").value.trim(), c = document.getElementById("hc").value.trim();
+    if(!n || c.replace(/\D/g,"").length<10){ alert("Enter their name and a 10-digit mobile number."); return; }
+    if(!document.getElementById("hok").checked){ alert("Please confirm this person is your spouse or partner and lives at your address."); return; }
+    if(n.toLowerCase()===state.name.toLowerCase()){ alert("Add someone other than yourself."); return; }
+    state.member = {name:n, contact:c, status:"invited", ts:Date.now()}; save(); closeSheet(); render(); return;
+  }
+  if(a==="hh-accept"){ state.member.status="active"; state.member.ts=Date.now(); save(); render(); return; }
+  if(a==="hh-remove"){
+    const wasActive = state.member && state.member.status==="active";
+    if(wasActive && !confirm(`Remove ${state.member.name}? You can only change your household member once per season.`)) return;
+    if(wasActive) state.changesUsed++;
+    state.member = null; ui.who = null; save(); render(); return;
+  }
+  if(a==="who"){ ui.who = t.dataset.who; document.querySelectorAll('[data-action="who"]').forEach(b=>b.setAttribute("aria-pressed", b===t)); return; }
+  if(a==="biz-preview"){ showRedeemed(t.dataset.id, true); return; }
+  if(a==="copy"){
+    const link = t.dataset.link;
+    const ok = ()=>{ t.textContent = "Link copied"; setTimeout(()=>{ t.textContent = "Copy share link"; },1800); };
+    try{ navigator.clipboard.writeText(link).then(ok, ()=>{ t.textContent = link; }); }catch(err){ t.textContent = link; }
+    return;
+  }
+  if(a==="done"){ clearInterval(clockTimer); document.getElementById("layer").innerHTML=""; render(); }
+  if(a==="reset"){ const keepBrand = state.brand; state = load.blank(); state.brand = keepBrand||{}; state.seenWelcome=true; save(); location.hash="pass"; render(); window.scrollTo(0,0); wStep=0; renderWelcome(); }
+});
+/* ---------- Main site (no school picked) ---------- */
+function renderLanding(){
+  document.title = "Home Field Advantage – the fundraising pass for your hometown team";
+  const st = document.documentElement.style;
+  [["--c-dark","#0A1F44"],["--c-main","#1D4ED8"],["--c-light","#3B82F6"],["--c-acc","#60A5FA"],["--c-acc2","#93C5FD"]].forEach(([k,v])=>st.setProperty(k,v));
+  document.querySelector(".tabs").hidden = true;
+  const card = id => { const sc = SCHOOLS[id], c = sc.colors;
+    let lg = null; try{ lg = ((JSON.parse(localStorage.getItem("hfa-demo-v4-"+id))||{}).brand||{}).school?.logo; }catch(e){}
+    const href = sc.path;
+    return `<a class="row" href="${href}" style="text-decoration:none;color:inherit;grid-template-columns:52px 1fr auto">
+      ${lg?`<img src="${lg}" alt="" style="width:52px;height:52px;object-fit:contain">`:`<span class="logo" style="width:52px;height:52px;background:linear-gradient(135deg,${c.dark},${c.main} 60%,${c.light});border:2px solid ${c.acc}" aria-hidden="true">${sc.mascot[0]}</span>`}
+      <div><div class="deal">${sc.name} ${sc.mascot}</div><div class="small">${sc.town}, NE</div></div><span class="small">›</span></a>`; };
+  document.getElementById("app").innerHTML = `<div class="wrap">
+    <div class="top">${SHIELD}Home Field Advantage</div>
+    <h1>The fundraising pass your whole town uses.</h1>
+    <p class="lede">Fans buy one pass, save at local businesses all season, and every dollar goes to the team. No candy bars, no cookie dough, no app to download.</p>
+    <h3>Find your school</h3>
+    <div class="list">${SCHOOL_IDS.map(card).join("")}</div>
+    <h3>How it works</h3>
+    <ol class="steps">
+      <li><span><strong>Teams</strong> sign up local businesses and give every player a personal share link.</span></li>
+      <li><span><strong>Fans</strong> buy a pass on their phone and credit the player who sent it.</span></li>
+      <li><span><strong>Businesses</strong> get new customers in the door, and the pass tracks every visit.</span></li>
+    </ol>
+    <div class="goal" style="margin-top:26px" id="lead">
+      <strong>Bring Home Field Advantage to your school</strong>
+      <p class="small" style="margin:6px 0 12px">Tell us about your program and we’ll set up a free demo with your colors and your local businesses.</p>
+      <label class="f" for="ld-name">Your name</label><input class="field" id="ld-name" autocomplete="name">
+      <label class="f" for="ld-school">School and team</label><input class="field" id="ld-school" placeholder="e.g. Hayes Center Cardinals football">
+      <label class="f" for="ld-contact">Email or mobile</label><input class="field" id="ld-contact">
+      <button class="btn" data-action="lead-send">Request a demo</button>
+    </div>
+    <p class="small" style="margin:28px 0 10px;text-align:center">homefieldadvantage.deals</p>
+  </div>`;
+}
+
+document.addEventListener("change", e=>{
+  if(!e.target.classList || !e.target.classList.contains("tm-all")) return;
+  const box = e.target.closest(".list"); box.querySelectorAll(".tm").forEach(x=>{ x.disabled = e.target.checked; if(e.target.checked) x.checked = false; });
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && document.querySelector(".scrim")) closeSheet(); });
+window.addEventListener("hashchange", ()=>{ if(!SCHOOL) return; route(); window.scrollTo(0,0); });
+if(SCHOOL){
+  route();
+  if(!state.seenWelcome){ state.seenWelcome=true; save(); wStep=0; renderWelcome(); }
+} else renderLanding();
+</script>
+</body>
+</html>

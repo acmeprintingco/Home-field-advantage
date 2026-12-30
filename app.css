@@ -1,0 +1,112 @@
+/* The new look, shared by every real (non-demo) page. A page sets --main, --dark and --acc to a school's colors. */
+:root{color-scheme:light;--main:#0A1F44;--main-ink:#FFFFFF;--dark:#13214A;--dark-ink:#FFFFFF;--acc:#E0B53E;--acc-ink:#13214A;
+  --bg:#FFFFFF;--ink:#111A33;--muted:#4B5368;--line:#D9DDE6;--edge:#8A92A6;--chip:#E8EAF0;--act:#13214A;--act-ink:#FFFFFF;--bad:#B42318}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0E1424;--ink:#F3F5FA;--muted:#A9B2C7;--line:#2B3550;--edge:#6C7793;--chip:#1E2842;--act:#E0B53E;--act-ink:#13214A;--bad:#FDA29B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+h1,.wide{font-stretch:114%;font-weight:800;letter-spacing:-.02em}
+h1{font-size:32px;line-height:1.08;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+h1:focus{outline:none}
+h2{font-size:18px;line-height:1.3;margin:0}
+p{margin:0}
+strong{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.in{max-width:560px;margin:0 auto;padding-left:20px;padding-right:20px;display:flex;flex-direction:column}
+
+/* The colored block: what this screen is for, and the one next step */
+.hero{background:var(--main);color:var(--main-ink);padding:calc(16px + env(safe-area-inset-top,0px)) 0 28px}
+.hero .in{gap:20px}
+.say{display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;color:inherit;text-decoration:none;min-height:44px;line-height:1.2}
+.brand svg{flex:none;color:var(--acc)}
+.menubtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:color-mix(in srgb,currentColor 14%,transparent);font-size:15px;font-weight:700;cursor:pointer}
+.steps{display:flex;flex-direction:column;gap:8px;font-size:15px;font-weight:600}
+.steps div{display:flex;gap:6px}
+.steps i{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,currentColor 28%,transparent)}
+.steps i.on{background:var(--acc)}
+
+.body{padding-top:24px;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px));gap:16px}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+form{display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:16px;font-weight:700}
+.field input{width:100%;min-height:52px;padding:13px 14px;background:var(--bg);border:1.5px solid var(--edge);border-radius:12px}
+.field input[aria-invalid=true]{border-color:var(--bad)}
+.err{color:var(--bad);font-weight:700;font-size:15px}
+.err:empty{display:none}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:12px 20px;border:0;border-radius:12px;background:var(--act);color:var(--act-ink);font-size:17px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.btn.next{background:var(--acc);color:var(--acc-ink)}
+.btn.plain{background:transparent;color:var(--ink);border:1.5px solid var(--edge)}
+button[disabled]{opacity:.55;cursor:default}
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.link{background:none;border:0;padding:10px 0;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.link[disabled]{color:var(--muted);text-decoration:none}
+.links{display:flex;flex-wrap:wrap;gap:0 24px}
+
+.rows{list-style:none;margin:0;padding:0}
+.rows>li{border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:60px;padding:14px 0;border:0;background:none;color:inherit;text-align:left;text-decoration:none}
+button.row,a.row,label.row{cursor:pointer}
+.row b{display:block;line-height:1.3;overflow-wrap:anywhere}
+.row .small{display:block;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.row>svg{flex:none;color:var(--muted)}
+.facts{margin:0}
+.facts div{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid var(--line);font-size:16px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+
+dialog.menu{border:0;padding:0;margin:0 0 0 auto;width:min(420px,100%);max-width:none;height:100dvh;max-height:none;background:var(--bg);color:var(--ink)}
+dialog.menu::backdrop{background:rgba(8,14,30,.55)}
+.menu .in{min-height:100%;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));gap:20px}
+.menu .wide{font-size:26px}
+.menu .close{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--chip);font-size:16px;font-weight:700;cursor:pointer}
+.menu .who{margin-top:auto}
+@media (min-width:700px){h1{font-size:40px}.hero{padding-bottom:36px}.body{padding-top:32px}}
+.body :focus-visible,.menu :focus-visible{outline-color:var(--act)}
+
+/* Pieces used by a few screens */
+.swatch{flex:none;display:flex;width:96px;height:36px;border-radius:8px;overflow:hidden;border:1px solid var(--edge)}
+.swatch i{flex:1}
+.swatch i:first-child{flex:1.4}
+.pal{display:flex;align-items:center;gap:14px}
+.pal input{width:22px;height:22px;margin:0;accent-color:var(--act);flex:none}
+.own{display:flex;flex-wrap:wrap;gap:20px;padding:4px 0 8px}
+.own input{width:96px;min-height:48px;padding:4px;cursor:pointer}
+.note{background:var(--chip);border-radius:14px;padding:16px;white-space:pre-line;overflow-wrap:anywhere}
+.field select,.field textarea{width:100%;min-height:52px;padding:13px 14px;background:var(--bg);color:inherit;font:inherit;border:1.5px solid var(--edge);border-radius:12px}
+.field textarea{resize:vertical;line-height:1.5}
+.field .hint{font-size:15px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats{display:flex;flex-wrap:wrap;gap:16px 28px}
+.stats div{flex:1 1 110px}
+.stats b{display:block;font-size:30px;line-height:1.1;font-stretch:114%;font-weight:800;letter-spacing:-.02em}
+.stats span{font-size:15px;color:var(--muted)}
+.goal{height:14px;border-radius:7px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden}
+.goal i{display:block;height:100%;background:var(--acc)}
+.big{font-size:24px;line-height:1.15;overflow-wrap:anywhere}
+.tag{flex:none;font-size:14px;font-weight:700;padding:3px 10px;border-radius:8px;background:var(--chip)}
+.check{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600;cursor:pointer}
+.check input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--act)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-size:16px;font-weight:700;padding:0;margin-bottom:4px}
+.plain-list{margin:0;padding:0 0 0 20px;color:var(--muted)}
+.plain-list li{padding:3px 0;overflow-wrap:anywhere}
+input[type=file]{font-size:16px}
+/* What the cashier looks for. Always gold, whatever the school's colors, so every business learns one screen. */
+.live{background:#E0B53E;color:#13214A;border-radius:18px;padding:22px 20px;display:flex;flex-direction:column;gap:16px}
+.live .who{font-size:18px;font-weight:700}
+.live .who span{display:block;font-weight:500}
+.live .deal{font-size:clamp(30px,11vw,44px);line-height:1.04;overflow-wrap:anywhere;text-wrap:balance}
+.live .where{font-size:20px;font-weight:700;margin-top:12px}
+.live .time{font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums}
+.live.sample .time{font-size:28px}
+.live.full{position:fixed;inset:0;z-index:5;border-radius:0;justify-content:space-between;overflow:auto;padding:calc(28px + env(safe-area-inset-top,0px)) max(20px,calc(50vw - 260px)) calc(24px + env(safe-area-inset-bottom,0px))}
+.live.full .btn{background:#13214A;color:#FFFFFF}
+.stripes{height:28px;border-radius:8px;margin:14px 0 18px;background:repeating-linear-gradient(115deg,#13214A 0 18px,#7A1E2C 18px 36px);background-size:200% 100%;animation:slide 1.2s linear infinite}
+.live.sample .stripes{margin:0}
+@keyframes slide{to{background-position:-39.7px 0}}
+@media (prefers-reduced-motion:reduce){.stripes{animation:none}}

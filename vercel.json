@@ -1,5 +1,70 @@
 {
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<school>tigers|bison)\\.homefieldadvantage\\.deals"
+        }
+      ],
+      "destination": "https://homefieldadvantage.deals/:school/:path*",
+      "permanent": false
+    }
+  ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/signin",
+      "destination": "/signin.html"
+    },
+    {
+      "source": "/(owner|admin|coach|business|pass)",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/(demo|tigers|bison)",
+      "destination": "/demo.html"
+    },
+    {
+      "source": "/(tigers|bison)/(.*)",
+      "destination": "/demo.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(signin|signin.html|app.html|owner|admin|coach|business|pass)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/(demo|demo.html|tigers|bison)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/(tigers|bison)/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
   ]
 }

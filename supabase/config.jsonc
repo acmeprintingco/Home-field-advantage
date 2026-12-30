@@ -1,0 +1,35 @@
+// Settings for a throwaway local copy (`supabase start`). They mirror what the hosted project needs.
+// Don't run `supabase config push`: hosted settings change only after Jared approves.
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "home-field-advantage",
+  "db": { "major_version": 17 },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:3000",
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    // Local only: high enough for the tests to run repeatedly.
+    "rate_limit": { "email_sent": 1000 },
+    "email": {
+      "enabled": true,
+      // Must stay on. Access is decided by email address, so an address has to be proven first.
+      "enable_confirmations": true,
+      "double_confirm_changes": true,
+      "max_frequency": "1s",
+      "otp_length": 8,
+      "otp_expiry": 600,
+      // First sign-in uses "confirmation"; later ones use "magic_link". Both send the same code email.
+      "template": {
+        "confirmation": {
+          "subject": "Your Home Field Advantage sign-in code",
+          "content_path": "./supabase/templates/code.html"
+        },
+        "magic_link": {
+          "subject": "Your Home Field Advantage sign-in code",
+          "content_path": "./supabase/templates/code.html"
+        }
+      }
+    }
+  }
+}
