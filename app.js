@@ -57,9 +57,10 @@ function colorPicker(now) {
 }
 
 /* ---------- Drawing a screen ---------- */
-// title, say: what this screen is for. next: the one gold button. body: everything else.
-function show({ title, say = "", step, of = 3, next = "", body = "", focus, colors, brand }) {
+// title, say: what this screen is for. team: a team's name, so the icon at the top matches its sport. next: the one gold button. body: everything else.
+function show({ title, say = "", step, of = 3, next = "", body = "", focus, colors, brand, team }) {
   paint(colors);
+  setMark(team);
   $("brand").textContent = brand || "Home Field Advantage";
   document.title = `${title} – Home Field Advantage`;
   hero.innerHTML = `${step ? `<div class="steps">Step ${step} of ${of}<div aria-hidden="true">${Array.from({ length: of }, (_, i) => `<i class="${i < step ? "on" : ""}"></i>`).join("")}</div></div>` : ""}

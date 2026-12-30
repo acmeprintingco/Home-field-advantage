@@ -1,7 +1,7 @@
 // The coach: players, schedule, and how close the team is to its goal.
 let S, T, players = [], events = [], totals = {}, sold = 0, raised = null, draft = "";
 const ours = () => S ? `${S.name} ${S.mascot} ${T.name}` : `${me.teams.find(t => t.team_id === T.id)?.school || ""} ${T.name}`.trim();
-const screen = o => show({ colors: S?.colors, brand: S ? `${S.mascot} ${T.name}` : T.name, ...o });
+const screen = o => show({ colors: S?.colors, brand: S ? `${S.mascot} ${T.name}` : T.name, team: T.name, ...o });
 const tag = p => `${p.name} #${p.jersey}`;
 // "Do this later" is remembered on this phone only.
 const later = { has: k => { try { return !!localStorage.getItem(`hfa-later-${T.id}-${k}`); } catch (e) { return false; } }, set: k => { try { localStorage.setItem(`hfa-later-${T.id}-${k}`, 1); } catch (e) {} } };
