@@ -21,7 +21,7 @@ A person enters their email, gets a 6-digit code, and sees what that email is li
 
 Sign-in stays switched off until each step below is done. **Each one changes a live service, so each needs Jared's yes.**
 
-1. Supabase database: apply `supabase/migrations/*_sign_in.sql`.
+1. Done December 30, 2026. Supabase database: apply `supabase/migrations/20261230175154_sign_in.sql`.
 2. Supabase, Authentication settings:
    - Keep **Confirm email** on and anonymous sign-ins off.
    - Set the email code to 6 digits, expiring after 600 seconds.

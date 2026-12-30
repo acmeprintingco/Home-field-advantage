@@ -1,4 +1,4 @@
--- Sign-in by emailed code. NOT YET APPLIED to the hosted project: needs Jared's yes first.
+-- Sign-in by emailed code.
 
 -- Every access rule trusts this address, so only count it when the person proved it with an emailed code.
 -- Without this, turning off "Confirm email" in Supabase would let anyone sign up as any address.
