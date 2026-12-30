@@ -22,13 +22,12 @@ A person enters their email, gets a 6-digit code, and sees what that email is li
 Sign-in stays switched off until each step below is done. **Each one changes a live service, so each needs Jared's yes.**
 
 1. Done December 30, 2026. Supabase database: apply `supabase/migrations/20261230175154_sign_in.sql`.
-2. Supabase, Authentication settings:
+2. Supabase, Authentication settings. Connect an email service such as Resend first (custom SMTP): free projects created after June 3, 2026 can't edit email templates without one, and Supabase's own sender only reaches members of its team.
    - Keep **Confirm email** on and anonymous sign-ins off.
    - Set the email code to 6 digits, expiring after 600 seconds.
    - Paste `supabase/templates/code.html` into both the **Confirm sign up** and **Magic link or OTP** templates, with the subject from `supabase/config.jsonc`.
 3. Vercel: add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (starts with `sb_publishable_`), for Preview only at first. Vercel only uses new settings on the next build, so push or redeploy after changing them.
 4. Owner: add their login email, in lowercase, to `platform_admins`.
-5. Before outside users: connect an email service. Until then Supabase only emails members of its own team, a few times an hour.
 
 A sign-in belongs to one web address, so signing in on the main site doesn't carry over to a school's own subdomain.
 
