@@ -1,9 +1,10 @@
 // Stands in for sign-in and the database on the sample schools, so they run the app's own screens.
 // It answers the same questions as Supabase, from this browser's storage. Nothing is sent anywhere.
 const [SCHOOL, PART = ""] = location.pathname.split("/").filter(Boolean).map(x => x.toLowerCase());
-const SAMPLE = SAMPLES[SCHOOL] ? `/${SCHOOL}` : "/demo", STORE = `hfa-sample-1-${SCHOOL}`;
+const SAMPLE = SAMPLES[SCHOOL] ? `/${SCHOOL}` : "/demo", STORE = `hfa-sample-2-${SCHOOL}`;
 const HFA = (() => {
   if (!SAMPLES[SCHOOL]) return { signedIn: async () => true, access: async () => ({ email: "visitor" }), connect: async () => null };
+  try { localStorage.removeItem(`hfa-sample-1-${SCHOOL}`); } catch (e) {} // from before the teams had full rosters
   let s; try { s = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
   // Starts over after three weeks, so the schedule never looks stale.
   if (!s?.tables || Date.now() - s.made > 21 * 864e5) s = { made: Date.now(), fan: "jordan.ellis@example.com", tables: sampleTables(SCHOOL) };
@@ -93,7 +94,8 @@ const HFA = (() => {
     const S = T.schools[0], school = `${S.name} ${S.mascot}`, inSchool = { school_id: S.id, school }, me = { owner: false, schools: [], teams: [], businesses: [], passes: [] };
     // Opening a team from the school's screens keeps them as the school admin, the way it works for real.
     if (PART === "admin" || PART === "coach" && new URLSearchParams(location.search).get("id")) return { ...me, email: "school.admin@example.com", schools: [inSchool] };
-    if (PART === "coach") { const c = T.school_staff.find(x => x.role === "coach"), t = c ? find("teams", c.team_id) : T.teams[0]; return { ...me, email: c?.email || "coach@example.com", teams: [{ team_id: t.id, team: t.name, ...inSchool }] }; }
+    if (PART === "coach") { const as = new URLSearchParams(location.search).get("as"); if (find("teams", as)) { s.coach = as; keep(); } // the team picked on the sample's own page
+      const t = find("teams", s.coach) || T.teams[0], c = T.school_staff.find(x => x.role === "coach" && x.team_id === t.id); return { ...me, email: c?.email || "coach@example.com", teams: [{ team_id: t.id, team: t.name, ...inSchool }] }; }
     if (PART === "business") { const b = T.businesses[0]; return { ...me, email: T.business_contacts.find(c => c.business_id === b.id)?.email || "owner@example.com", businesses: [{ business_id: b.id, business: b.name, ...inSchool }] }; }
     return { ...me, email: s.fan, passes: T.passes.filter(p => p.holder_email === s.fan).reverse().map(p => ({ pass_id: p.id, pass_no: p.pass_no, active: p.status === "active", ...inSchool })) };
   }
