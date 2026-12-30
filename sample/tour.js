@@ -21,12 +21,21 @@ function schools() {
 function people() {
   document.querySelector(".strip").hidden = true;
   show({ title: "Who do you want to be?", say: "Tap around as much as you like. Nothing here is real, and it stays on your device.", colors: S.colors, brand: full(S),
-    body: `${rows([row("A fan buying a pass", "Pick a team, then a player to credit", `${SAMPLE}/buy`), row("A fan using a pass", "Pick a deal and show the cashier", `${SAMPLE}/pass`), row("A coach", "Players, schedule and the team’s goal", `${SAMPLE}/coach`), row("A local business", "Its deal and how often it’s used", `${SAMPLE}/business`), row("The school", "Approve deals, give out passes, add teams", `${SAMPLE}/admin`)])}
+    body: `${rows([row("A fan buying a pass", "Pick a team, then a player to credit", `${SAMPLE}/buy`), row("A fan using a pass", "Pick a deal and show the cashier", `${SAMPLE}/pass`), row("A coach", "Pick a team to see its players and schedule", "#coaching"), row("A local business", "Its deal and how often it’s used", `${SAMPLE}/business`), row("The school", "Approve deals, give out passes, add teams", `${SAMPLE}/admin`)])}
       <div class="actions">${link("/demo", "Pick a different school")}<button class="link" id="over">Start this sample over</button></div>` });
   onTap($("over"), () => { HFA.startOver(); location.reload(); }, "Tap again to clear your changes");
 }
 
+async function coaching(load) {
+  const [list, staff] = await load(Promise.all([ask(db.from("teams").select("*").order("sort")), ask(db.from("school_staff").select("*").eq("role", "coach")), loadAll()]));
+  document.querySelector(".strip").hidden = true;
+  screen({ title: "Which team do you coach?", say: "Each one has made-up players, coaches and games.",
+    body: `${rows(list.map(t => row(t.name, [staff.filter(c => c.team_id === t.id).map(c => c.name).join(", "), count(players.filter(p => p.team_id === t.id).length, "player")].filter(Boolean).join(". "), `${SAMPLE}/coach?as=${t.id}`)))}${link("#", "Back")}` });
+}
+
 /* ---------- Buying a pass ---------- */
+// Fans see a first name and last initial, the same as the real app.
+const fanName = p => p.name.replace(/^(\S+)\s.*?(\S)\S*$/, "$1 $2.");
 const screen = o => show({ colors: S.colors, brand: full(S), ...o });
 async function loadAll() {
   const [t, n, p] = await Promise.all([ask(db.from("teams").select("*").order("sort")), ask(db.rpc("team_totals")), ask(db.from("players").select("*").eq("active", true))]);
@@ -41,13 +50,13 @@ async function credit(load, id) {
   await load(loadAll());
   const t = teams.find(x => x.id === id); if (!t) return go("#");
   screen({ team: t.name, title: "Did a player send you?", say: "They’ll get the credit for your pass.", step: 2,
-    body: `${rows([row("Back the whole team", t.name, `#details/${id}`), ...players.filter(p => p.team_id === id).map(p => row(`${p.name} #${p.jersey}`, "", `#details/${id}/${p.id}`))])}${link("#", "Back")}` });
+    body: `${rows([row("Back the whole team", t.name, `#details/${id}`), ...players.filter(p => p.team_id === id).map(p => row(`${fanName(p)} #${p.jersey}`, "", `#details/${id}/${p.id}`))])}${link("#", "Back")}` });
 }
 async function details(load, id, player) {
   await load(loadAll());
   const t = teams.find(x => x.id === id), p = players.find(x => x.id === player); if (!t) return go("#");
   screen({ team: t.name, title: "Your details", say: "Your pass goes to this email. There’s no app to download.", step: 3,
-    body: `${facts([["Backing", t.name], ["Credit goes to", p ? `${p.name} #${p.jersey}` : "The whole team"], ["Good through", longDay(S.season_ends)]])}
+    body: `${facts([["Backing", t.name], ["Credit goes to", p ? `${fanName(p)} #${p.jersey}` : "The whole team"], ["Good through", longDay(S.season_ends)]])}
       <form novalidate>${field("nm", "Your name", "Taylor Reed", `maxlength="80" autocomplete="off"`)}${field("em", "Your email", "taylor.reed@example.com", EMAIL)}<p class="small muted">No card is needed in the sample. Buying online isn’t in the real app yet, so for now schools give out passes.</p>${actions(`Buy pass for ${money(S.pass_price_cents)}`, "Back", `#credit/${id}`)}</form>` });
   onSubmit(async () => {
     const name = need("nm", "Enter your name."), email = needEmail("em"), pass = await ask(db.rpc("issue_pass", { p_school: S.id, p_team: id, p_player: p?.id || null, p_name: name, p_email: email }));
@@ -59,7 +68,7 @@ async function details(load, id, player) {
 begin(async () => {
   if (!db) return { "": schools };
   S = await ask(db.from("schools").select("*").single());
-  if (!PART) return { "": people };
+  if (!PART) return { "": people, coaching };
   await loadAll();
   menu([["Buy a pass", "#"], ["Use a pass", `${SAMPLE}/pass`]], [], "");
   // A team's address, like /tigers/football?player=22, goes straight to that team and player.
