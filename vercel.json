@@ -1,6 +1,17 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<school>tigers|bison)\\.homefieldadvantage\\.deals"
+        }
+      ],
+      "destination": "https://homefieldadvantage.deals/:school",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [
         {
