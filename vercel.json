@@ -1,11 +1,12 @@
 {
   "rewrites": [
     { "source": "/signin", "destination": "/signin.html" },
+    { "source": "/owner", "destination": "/owner.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
     {
-      "source": "/(signin|signin.html)",
+      "source": "/(signin|signin.html|owner|owner.html)",
       "headers": [
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
         { "key": "X-Robots-Tag", "value": "noindex" }

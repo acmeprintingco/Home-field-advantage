@@ -12,6 +12,8 @@ The live demo keeps everything in the visitor's browser. This branch adds the da
 
 - `supabase/migrations/` holds the tables, access rules and redemption logic for Supabase.
 - `signin.html` is the sign-in page at `/signin`, and `session.js` is the shared sign-in code for later pages. The demo (`index.html`) doesn't use either.
+- `owner.html` is the owner page at `/owner`: add a school in three steps, choose its colors and say who runs it. It needs no database change; the existing access rules decide who can save.
+- `app.css` is the new design, shared by every real page. A page sets `--main`, `--dark` and `--acc` to a school's colors.
 - `supabase/tests/run.sh` checks the database rules on a throwaway local Postgres.
 - Payments are not included yet. A school admin issues passes until Stripe is added.
 
@@ -31,4 +33,4 @@ Sign-in stays switched off until each step below is done. **Each one changes a l
 
 A sign-in belongs to one web address, so signing in on the main site doesn't carry over to a school's own subdomain.
 
-To try it on a computer with Docker, run `supabase start`, then `node tests/signin.test.js` for the browser checks.
+To try it on a computer with Docker, run `supabase start`, then `node tests/signin.test.js` and `node tests/owner.test.js` for the browser checks. The owner checks empty the local copy first.
