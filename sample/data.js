@@ -39,6 +39,7 @@ const SAMPLES = {
     ]
   }
 };
+const SITS = ["Mario’s Brick Oven", "Taqueria El Sol", "Red Willow Pizza Co.", "Norris Ave Diner", "Sandhills Smokehouse"]; // sit-down places, where the wait staff take the deal off
 const FIRST = ["Megan", "Tyler", "Ashley", "Dan", "Brooke", "Ryan", "Kari", "Luke", "Holly", "Grant", "Tessa", "Cole", "Nina", "Wade", "Paige", "Seth"], LAST = ["Schultz", "Harsh", "Kroeger", "Novak", "Wilkinson", "Pankonin", "Schlake", "Brandt", "Fields", "Hobbs", "Jensen", "Keller", "Lang", "Mercer", "Owens", "Pratt", "Reyes"];
 // Rosters and schedules for the sample teams. Every player's name is invented by mixing these lists.
 const BOYS = ["Mason", "Eli", "Carter", "Owen", "Wyatt", "Caleb", "Isaac", "Logan", "Hudson", "Jace", "Miles", "Trey", "Gavin", "Nolan", "Brody", "Levi", "Dylan", "Parker", "Reid"], GIRLS = ["Ava", "Harper", "Emma", "Lily", "Chloe", "Nora", "Sadie", "Zoe", "Ella", "Piper", "Ruby", "Hazel", "Quinn", "Claire", "Maya", "Tatum", "Josie"];
@@ -82,7 +83,7 @@ function sampleTables(id) {
   Object.assign(t.passes[0], { holder_name: "Jordan Ellis", holder_email: "jordan.ellis@example.com" });
   s.businesses.forEach(([name, category, address, owner, deals], i) => {
     const business_id = "b" + i;
-    t.businesses.push({ id: business_id, school_id: id, name, category, address, status: deals.some(d => !d[4]?.pending) ? "live" : "invited", paused_until: null });
+    t.businesses.push({ id: business_id, school_id: id, name, category, address, status: deals.some(d => !d[4]?.pending) ? "live" : "invited", paused_until: null, show_to: SITS.includes(name) ? "waitstaff" : name.includes("Barber") ? "staff" : "cashier" });
     t.business_contacts.push({ business_id, name: owner, email: mailOf(owner) });
     deals.forEach(([deal, use_limit, fine_print, uses, more = {}], j) => {
       const deal_id = `${business_id}-d${j}`;

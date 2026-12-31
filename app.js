@@ -4,6 +4,15 @@ const app = $("app"), hero = $("hero");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const CHEVRON = `<svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l7 7-7 7"/></svg>`;
 const LIMITS = { monthly: "Once a month", unlimited: "Every visit", once: "One time" };
+// Who a pass holder shows their phone to. Each business picks one; the database allows only these.
+const SHOW_TO = {
+  cashier: { button: "Show the cashier", who: "Cashier", when: "Wait until you’re at the register." },
+  waitstaff: { button: "Show the wait staff", who: "Wait staff", when: "Wait until you’re ready for the check." },
+  bartender: { button: "Show the bartender", who: "Bartender", when: "Wait until you’re ready to pay." },
+  frontdesk: { button: "Show the front desk", who: "Front desk", when: "Wait until you’re at the front desk." },
+  staff: { button: "Show the staff", who: "Staff", when: "Wait until you’re ready to pay." }
+};
+const showTo = b => SHOW_TO[b?.show_to] || SHOW_TO.cashier;
 let db, me;
 // On a sample school, links to other parts of the app stay inside the sample.
 const inSample = typeof SAMPLE !== "undefined", at = h => inSample && /^\/(admin|coach|business|pass|signin)\b/.test(h) ? SAMPLE + h.replace("/signin", "") : h;
@@ -134,7 +143,7 @@ function wireCopy() {
   };
 }
 
-/* ---------- The ticking clock on the cashier screen ---------- */
+/* ---------- The ticking clock on the gold screen ---------- */
 function tick(each) {
   const el = $("time"), set = () => el.textContent = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" });
   const t = setInterval(() => { if (!el.isConnected) return clearInterval(t); set(); if (each) each(); }, 1000); set();

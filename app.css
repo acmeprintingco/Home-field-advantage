@@ -44,6 +44,7 @@ form{display:flex;flex-direction:column;gap:16px}
 button[disabled]{opacity:.55;cursor:default}
 .actions{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .link{background:none;border:0;padding:10px 0;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+a.link{align-self:flex-start;color:inherit}
 .link[disabled]{color:var(--muted);text-decoration:none}
 .links{display:flex;flex-wrap:wrap;gap:0 24px}
 
@@ -99,13 +100,16 @@ legend{font-size:16px;font-weight:700;padding:0;margin-bottom:4px}
 .plain-list{margin:0;padding:0 0 0 20px;color:var(--muted)}
 .plain-list li{padding:3px 0;overflow-wrap:anywhere}
 input[type=file]{font-size:16px}
-/* What the cashier looks for. Always gold, whatever the school's colors, so every business learns one screen. */
+/* What the staff look for. Always gold, whatever the school's colors, so every business learns one screen. */
 .live{background:#E0B53E;color:#13214A;border-radius:18px;padding:22px 20px;display:flex;flex-direction:column;gap:16px}
 .live .who{font-size:18px;font-weight:700}
 .live .who span{display:block;font-weight:500}
 .live .deal{font-size:clamp(30px,11vw,44px);line-height:1.04;overflow-wrap:anywhere;text-wrap:balance}
 .live .where{font-size:20px;font-weight:700;margin-top:12px}
 .live .time{font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums}
+.live .used{display:flex;gap:10px;font-size:18px;font-weight:700;line-height:1.35;margin-bottom:14px}
+.live .used svg{flex:none}
+.live .used span span{display:block;font-weight:500}
 .live.sample .time{font-size:28px}
 .live.full{position:fixed;inset:0;z-index:5;border-radius:0;justify-content:space-between;overflow:auto;padding:calc(28px + env(safe-area-inset-top,0px)) max(20px,calc(50vw - 260px)) calc(24px + env(safe-area-inset-bottom,0px))}
 .live.full .btn{background:#13214A;color:#FFFFFF}
@@ -113,6 +117,44 @@ input[type=file]{font-size:16px}
 .live.sample .stripes{margin:0}
 @keyframes slide{to{background-position:-39.7px 0}}
 @media (prefers-reduced-motion:reduce){.stripes{animation:none}}
+.row.line{border-bottom:1px solid var(--line)}
+/* The how-it-works demo: a small phone that taps, turns around and finishes. */
+.reel{display:flex;flex-direction:column;align-items:center;gap:16px}
+.bars{display:flex;gap:6px;width:100%}
+.bars i{flex:1;height:5px;border-radius:3px;background:linear-gradient(var(--act),var(--act)) 0/0 100% no-repeat var(--chip)}
+.reel[data-scene="1"] .bars i:first-child,.reel[data-scene="2"] .bars i:nth-child(-n+2){background-size:100% 100%}
+.reel[data-scene="0"] .bars i:nth-child(1),.reel[data-scene="1"] .bars i:nth-child(2),.reel[data-scene="2"] .bars i:nth-child(3){animation:fill 4.5s linear forwards}
+.phone{position:relative;width:168px;height:290px;perspective:900px}
+.turn{position:absolute;inset:0;transform-style:preserve-3d}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;border:6px solid #0B0B0C;border-radius:26px;overflow:hidden;background:var(--bg);font-size:12px;line-height:1.3;backface-visibility:hidden;overflow-wrap:anywhere}
+.face .top{display:flex;flex-direction:column;gap:4px;padding:22px 12px 14px;background:var(--main);color:var(--main-ink)}
+.face .top b{font-size:16px;line-height:1.15}
+.bit{height:8px;margin:14px 12px 0;border-radius:4px;background:var(--chip)}
+.bit.short{width:55%}
+.fake{padding:10px 6px;border-radius:9px;background:var(--act);color:var(--act-ink);font-weight:700;text-align:center}
+.front-face .fake{margin:auto 12px 22px}
+.face.gold{justify-content:space-between;gap:8px;padding:22px 12px;background:#E0B53E;color:#13214A;font-weight:700;transform:rotateY(180deg)}
+.face.gold b{font-size:21px;line-height:1.08}
+.face.gold .stripes{height:16px;margin:0 0 10px}
+.face.gold .fake{background:#13214A;color:#FFFFFF}
+.face.done{align-items:center;justify-content:center;gap:8px;background:var(--main);color:var(--main-ink);transform:rotateY(180deg);opacity:0}
+.face.done svg{width:56px;height:56px}
+.face.done b{font-size:18px}
+.finger{position:absolute;left:76%;bottom:14px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:rgba(255,255,255,.75);border:3px solid #0B0B0C;opacity:0}
+@media (max-height:700px){.phone{zoom:.8}}
+.cap{min-height:3em;text-align:center;font-size:18px;text-wrap:balance}
+.reel[data-scene="0"] .finger{animation:press 4.5s ease-in-out both}
+.reel[data-scene="1"] .turn{animation:turn 1.4s ease-in-out .3s both}
+.reel[data-scene="2"] .turn{transform:rotateY(180deg)}
+.reel[data-scene="2"] .finger{animation:press 2.2s ease-in-out both}
+.reel[data-scene="2"] .done{animation:appear .3s linear 2s both}
+.reel.held *{animation-play-state:paused!important}
+@keyframes fill{to{background-size:100% 100%}}
+@keyframes press{0%,20%{opacity:0;transform:translateY(40px)}45%{opacity:1;transform:none}60%{opacity:1;transform:scale(.72)}75%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes turn{to{transform:rotateY(180deg)}}
+@keyframes appear{to{opacity:1}}
+/* Without movement, each step is a still picture. */
+@media (prefers-reduced-motion:reduce){.reel *{animation:none!important}.reel[data-scene="0"] .finger{opacity:1}.reel[data-scene="1"] .turn{transform:rotateY(180deg)}.reel[data-scene="2"] .done{opacity:1}}
 /* Featured deals on the front page. The team icons cut their details out in the chip's own color. */
 #deals{display:flex;flex-direction:column;gap:12px;margin-bottom:8px}
 .deals,.teams{list-style:none;margin:0;padding:0;display:flex}

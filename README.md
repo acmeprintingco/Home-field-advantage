@@ -4,7 +4,7 @@ A school fundraising app: buy one season pass, use deals at local businesses, an
 
 Static site on Vercel with a Supabase database. No build step. New work goes on `real-version` and reaches `main`, the live site, through a pull request.
 
-- `index.html` is the front page. It works even if sign-in is off or the database is down. Its picture, `front-phone.webp`, is an Adobe Stock photo (371359161, free license) with the app's cashier screen placed on the phone; the school and restaurant are made up. If the cashier screen changes, redo the picture.
+- `index.html` is the front page. It works even if sign-in is off or the database is down. Its picture, `front-phone.webp`, is an Adobe Stock photo (371359161, free license) with the app's gold staff screen placed on the phone; the school and restaurant are made up. If that screen changes, redo the picture.
 - `featured.js` is the featured deals on the front page: the three newest live deals from schools open to fans, one per business, each with up to three teams and a plus for the rest. A deal with no teams picked counts for every team at the school. It only reads what the database already shows anyone. Until a school opens, it shows labelled examples from `sample/data.js`.
 - `demo.html` is the sample schools, at `/demo`, `/tigers` and `/bison`. They run the real app's screens on made-up data, so a change to `screens/`, `app.js` or `app.css` shows up there too. `sample/data.js` has the two schools and their teams (rosters, coaches and schedules, all invented), `sample/db.js` stands in for sign-in and the database, and `sample/tour.js` has the pages only the sample needs. Everything stays in the visitor's browser. When a screen starts using a new table or database action, add it to `sample/db.js`.
 
@@ -16,6 +16,8 @@ Static site on Vercel with a Supabase database. No build step. New work goes on 
 - `icons.js` has the icon at the top of each screen: the foam finger, or the sport of the fan's or coach's team, worked out from the team's name. `icon.svg` and `icon.png` are the browser tab and use the same simple foam finger. `apple-touch-icon.png` is the phone home screen and has the full drawing, thumb and all. The front page, sign-in, `app.html` and `demo.html` each hold their own copy of the foam finger, so change all of them together. When a tab or home screen picture changes, raise the `?v=` number on its links so browsers fetch it again.
 - `app.css` is the new design, shared by every real page. A page sets `--main`, `--dark` and `--acc` to a school's colors.
 - `supabase/tests/run.sh` checks the database rules on a throwaway local Postgres.
+- Who the button says to show ("Show the wait staff") is each business's choice, from the list in `SHOW_TO` in `app.js`. The database allows the same list, so change both together. `supabase/migrations/20261231150442_show_to.sql` adds it. Applied to the hosted database December 31, 2026.
+- The how-it-works demo in `screens/pass.js` plays once per phone, the first time someone opens a deal. It's drawn by the page, not a video file, so it always shows that business's own deal and button.
 - Payments are not included yet. A school admin issues passes until Stripe is added.
 - `supabase/migrations/20261230193508_fix_pass.sql` lets a school admin correct or cancel a pass. Applied to the hosted database December 30, 2026.
 

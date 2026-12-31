@@ -163,9 +163,11 @@ select t.who('admin@a.test');
 select t.ok(my_access()->'schools' = '[{"school_id":"alpha","school":"Alpha High Lions"}]' and not (my_access()->>'owner')::boolean,'admin gets only their school');
 select t.ok(my_access()->'teams'='[]' and my_access()->'businesses'='[]' and my_access()->'passes'='[]','admin gets no one else''s roles');
 select t.who('coach@d.test'); select t.ok(my_access()#>>'{teams,0,school}'='Draft High Owls','coach sees their school before it is published');
-select t.who('pizza@biz.test'); select t.ok(my_access()#>>'{businesses,0,business}'='Pizza Place','business owner gets their business');
+select t.who('pizza@biz.test'); select set_show_to('00000000-0000-0000-0000-0000000000c1','waitstaff'); select t.ok((select show_to from businesses where id='00000000-0000-0000-0000-0000000000c1')='waitstaff','a business picks who pass holders show');
+select t.fails($$select set_show_to('00000000-0000-0000-0000-0000000000c1','anyone')$$,'check','only the listed choices are allowed'); select t.fails($$select set_show_to('00000000-0000-0000-0000-0000000000c3','staff')$$,'not allowed','a business cannot change another one');
+select t.ok(my_access()#>>'{businesses,0,business}'='Pizza Place','business owner gets their business');
 select t.who('two@x.test'); select t.ok((my_access()#>>'{passes,0,household}')::boolean,'household member gets the shared pass');
-select t.who('fan1@x.test'); select t.ok(jsonb_array_length(my_access()->'passes')=1 and not (my_access()#>>'{passes,0,active}')::boolean,'expired pass is marked inactive');
+select t.who('fan1@x.test'); select t.fails($$select set_show_to('00000000-0000-0000-0000-0000000000c1','staff')$$,'not allowed','a fan cannot change who a business has them show'); select t.ok(jsonb_array_length(my_access()->'passes')=1 and not (my_access()#>>'{passes,0,active}')::boolean,'expired pass is marked inactive');
 select t.who('nobody@x.test');
 select t.ok(my_access() = '{"email":"nobody@x.test","owner":false,"schools":[],"teams":[],"businesses":[],"passes":[]}','unknown email gets nothing');
 -- An address that wasn't proven with an emailed code counts for nothing

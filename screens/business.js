@@ -16,10 +16,10 @@ async function home(load) {
   if (B.status === "closed") return screen({ title: "Your deals are off the pass", say: `${esc(school())} closed this business in the app. Ask them if you’d like to come back.` });
   if (!B.deals.length) return offer();
   const live = B.deals.filter(d => d.status === "live"), deals = `<h2>${B.deals.length > 1 ? "Your deals" : "Your deal"}</h2>${rows(B.deals.map(d => row(d.deal, LIMITS[d.use_limit], `#deal/${d.id}`, dealTag(d))))}${link("#deal", "Add another deal")}`;
-  if (!live.length) return screen({ title: "Sent. The school will take a look.", say: `Your deal goes on the pass once ${esc(school())} approves it.`, next: link("#cashier", "See what cashiers will see", "next"), body: deals });
+  if (!live.length) return screen({ title: "Sent. The school will take a look.", say: `Your deal goes on the pass once ${esc(school())} approves it.`, next: link("#cashier", "See what your staff will see", "next"), body: deals });
   const stat = `<h2>Times used</h2>${stats([[B.used.month.toLocaleString("en-US"), "this month"], [B.used.all.toLocaleString("en-US"), "this season"]])}`;
   if (paused()) return screen({ title: "Your deals are paused", say: `They come back ${longDay(B.paused_until)}.`, next: link("#pause", "Change or end the pause", "next"), body: deals + stat });
-  screen({ title: live.length > 1 ? `${live.length} deals are live` : "Your deal is live", say: S ? "Make sure everyone at the register knows what to look for." : `Pass holders will see it when ${esc(school())} opens the pass.`, next: link("#cashier", "Show my cashiers", "next"), body: deals + stat });
+  screen({ title: live.length > 1 ? `${live.length} deals are live` : "Your deal is live", say: S ? "Make sure your staff know what to look for." : `Pass holders will see it when ${esc(school())} opens the pass.`, next: link("#cashier", "Show my staff", "next"), body: deals + stat });
 }
 
 /* ---------- The first deal: three questions ---------- */
@@ -67,11 +67,23 @@ async function info(load) {
   screen({ title: "Business info", say: "Pass holders see this with your deal.", body: `<form novalidate>${field("ba", "Address", B.address || "", `maxlength="150" autocomplete="off"`)}<p class="small muted">To change your business’s name or who can sign in, ask ${esc(school())}.</p>${actions("Save", "Cancel", "#")}</form>` });
   onSubmit(async () => { await ask(db.rpc("update_business", { p_business: B.id, p_address: tidy($("ba").value), p_paused_until: B.paused_until })); go("#"); });
 }
-function cashier() {
+// What the button on their deals says, so it fits a counter, a table or a front desk.
+async function who(load) {
+  await load(loadAll());
+  const now = B.show_to in SHOW_TO ? B.show_to : "cashier";
+  screen({ title: "Who should pass holders show?", say: "Pick what the button on your deals says.",
+    body: `<form novalidate><div class="rows" role="radiogroup" aria-label="What the button says">${Object.entries(SHOW_TO).map(([v, t]) => `<label class="row line"><span class="pal"><input type="radio" name="who" value="${v}"${v === now ? " checked" : ""}><b>${t.button}</b></span></label>`).join("")}</div>
+      <p class="muted" id="when" role="status"></p>${actions("Save", "Cancel", "#")}</form>` });
+  const picked = () => app.querySelector("[name=who]:checked").value, tell = () => $("when").textContent = `We’ll tell them: “${SHOW_TO[picked()].when}” Your staff’s screen will start with “${SHOW_TO[picked()].who}.”`;
+  app.querySelectorAll("[name=who]").forEach(x => x.onchange = tell); tell();
+  onSubmit(async () => { await ask(db.rpc("set_show_to", { p_business: B.id, p_show_to: picked() })); go("#cashier"); });
+}
+async function cashier(load) {
+  await load(loadAll());
   const d = B.deals?.find(x => x.status === "live") || B.deals?.[0];
   screen({ title: "Look for a gold screen with a moving clock", say: "If the clock is ticking, the pass is good. Take the savings off.",
-    body: `<div class="live sample"><p class="who">Cashier: this pass is good</p><p class="big wide">${esc(d?.deal || "Free cookie with any coffee")}</p><p class="time wide" id="time" aria-hidden="true"></p><div class="stripes" aria-hidden="true"></div></div>
-      <p class="muted">A screenshot won’t have a moving clock. If it’s not moving, ask them to open the app.</p><p class="muted">The app keeps track of who has used what, so there’s nothing to write down.</p>${link("#", "Got it")}` });
+    body: `<div class="live sample"><p class="who">${showTo(B).who}: this pass is good</p><p class="big wide">${esc(d?.deal || "Free cookie with any coffee")}</p><p class="time wide" id="time" aria-hidden="true"></p><div class="stripes" aria-hidden="true"></div></div>
+      <p class="muted">A screenshot won’t have a moving clock. If it’s not moving, ask them to open the app.</p><p class="muted">The app keeps track of who has used what, so there’s nothing to write down.</p><div class="actions">${link("#", "Got it", "")}${link("#who", "Change who they show")}</div>` });
   tick();
 }
 
@@ -80,6 +92,6 @@ begin(async id => {
   B = { id: mine.business_id, name: mine.business };
   // Both are hidden from businesses until the school opens to fans.
   [S, teams] = await Promise.all([ask(db.from("schools").select("colors").eq("id", mine.school_id).eq("published", true).maybeSingle()), ask(db.from("teams").select("id,name").eq("school_id", mine.school_id).order("sort").order("name"))]);
-  menu([["Home", "#"], ["Add a deal", "#deal"], ["Cashier guide", "#cashier"]], [["Pause my deals", "#pause"], ["Business info", "#info"]], `${B.name}, ${me.email}`);
-  return { "": home, often, rules, deal, pause, info, cashier };
+  menu([["Home", "#"], ["Add a deal", "#deal"], ["Staff guide", "#cashier"]], [["Who pass holders show", "#who"], ["Pause my deals", "#pause"], ["Business info", "#info"]], `${B.name}, ${me.email}`);
+  return { "": home, often, rules, deal, pause, info, who, cashier };
 }, "businesses");

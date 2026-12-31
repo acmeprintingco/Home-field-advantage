@@ -13,7 +13,8 @@ run(async ({ ok, at, press, signIn }) => {
   await page.goBack(); await at(page, "What’s your deal?"); ok(await page.getByLabel("Your deal").inputValue() === "Free <i>cookie</i>", "the back button keeps what they typed"); await press(page, "Next");
   await press(page, "Once a month"); await at(page, "Any rules?"); await page.getByLabel("Rules").fill("One per visit"); await press(page, "Send to the school"); await at(page, "Sent. The school will take a look.");
   ok(sql(`select status||use_limit||fine_print from deals where ${mine}`) === "pendingmonthlyOne per visit", "the deal is sent for approval");
-  await press(page, "See what cashiers will see"); await at(page, "Look for a gold screen with a moving clock"); const a = await page.locator("#time").innerText(); await page.waitForTimeout(1200); ok(a !== await page.locator("#time").innerText(), "the sample clock moves");
+  await press(page, "See what your staff will see"); await at(page, "Look for a gold screen with a moving clock"); const a = await page.locator("#time").innerText(); await page.waitForTimeout(1200); ok(a !== await page.locator("#time").innerText(), "the sample clock moves");
+  await press(page, "Change who they show"); await at(page, "Who should pass holders show?"); await page.getByLabel("Show the wait staff").check(); await press(page, "Save"); await page.getByText("Wait staff: this pass is good").waitFor(); ok(sql(`select show_to from businesses where school_id='${s}' and name='Test Bakery'`) === "waitstaff", "they pick who pass holders show");
 
   sql(`update deals set status='live' where ${mine}; update businesses set status='live' where school_id='${s}' and name='Test Bakery'`);
   await press(page, "Got it"); await at(page, "Your deal is live"); ok(/will see it when North High Owls opens the pass/.test(await text()), "it says when the school isn’t open yet");

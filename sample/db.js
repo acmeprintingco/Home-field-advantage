@@ -1,10 +1,10 @@
 // Stands in for sign-in and the database on the sample schools, so they run the app's own screens.
 // It answers the same questions as Supabase, from this browser's storage. Nothing is sent anywhere.
 const [SCHOOL, PART = ""] = location.pathname.split("/").filter(Boolean).map(x => x.toLowerCase());
-const SAMPLE = SAMPLES[SCHOOL] ? `/${SCHOOL}` : "/demo", STORE = `hfa-sample-2-${SCHOOL}`;
+const SAMPLE = SAMPLES[SCHOOL] ? `/${SCHOOL}` : "/demo", STORE = `hfa-sample-3-${SCHOOL}`;
 const HFA = (() => {
   if (!SAMPLES[SCHOOL]) return { signedIn: async () => true, access: async () => ({ email: "visitor" }), connect: async () => null };
-  try { localStorage.removeItem(`hfa-sample-1-${SCHOOL}`); } catch (e) {} // from before the teams had full rosters
+  try { for (const n of [1, 2]) localStorage.removeItem(`hfa-sample-${n}-${SCHOOL}`); } catch (e) {} // from before full rosters, and before businesses picked who to show
   let s; try { s = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
   // Starts over after three weeks, so the schedule never looks stale.
   if (!s?.tables || Date.now() - s.made > 21 * 864e5) s = { made: Date.now(), fan: "jordan.ellis@example.com", tables: sampleTables(SCHOOL) };
@@ -14,7 +14,7 @@ const HFA = (() => {
 
   /* ---------- Reading and changing tables ---------- */
   const ONE = { teams: "team_id", players: "player_id", businesses: "business_id", deals: "deal_id" }, MANY = { schools: "school_id", businesses: "business_id", deals: "deal_id", passes: "pass_id", teams: "team_id" };
-  const NEW = { businesses: { status: "invited", paused_until: null }, players: { active: true }, events: { result: null, event_time: null, location: null } };
+  const NEW = { businesses: { status: "invited", paused_until: null, show_to: "cashier" }, players: { active: true }, events: { result: null, event_time: null, location: null } };
   const UNIQUE = { teams: ["school_id", "slug"], school_staff: ["school_id", "team_id", "email"], business_contacts: ["business_id", "email"] };
   const split = t => { const out = [""]; let deep = 0; for (const c of t) { if (c === "(") deep++; if (c === ")") deep--; c === "," && !deep ? out.push("") : out[out.length - 1] += c; } return out.map(x => x.trim()); };
   // Turns "name,deals(deal)" into just those columns, following links between tables.
@@ -71,6 +71,7 @@ const HFA = (() => {
     undo_redemption({ p_redemption }) { find("redemptions", p_redemption).undone_at = iso(); },
     set_household({ p_pass, p_name, p_email }) { const p = find("passes", p_pass); Object.assign(p, { member_changes: p.member_changes + (p.member_email ? 1 : 0), member_name: p_name, member_email: p_email }); },
     update_business({ p_business, p_address, p_paused_until }) { Object.assign(find("businesses", p_business), { address: p_address, paused_until: p_paused_until }); },
+    set_show_to({ p_business, p_show_to }) { find("businesses", p_business).show_to = p_show_to; },
     // A change that makes a live deal worse waits for the school.
     save_deal({ p_business, p_deal, p_text, p_limit, p_fine, p_teams }) {
       const v = { deal: p_text, use_limit: p_limit, fine_print: p_fine || "", team_ids: p_teams }, d = p_deal && find("deals", p_deal);
@@ -102,6 +103,6 @@ const HFA = (() => {
   return {
     signedIn: async () => true, access: async () => copy(access()), signOut: async () => {},
     connect: async () => ({ from, rpc: (name, a = {}) => answer(() => { const r = actions[name](a); keep(); return r; }) }),
-    become(email) { s.fan = email; keep(); }, startOver() { try { localStorage.removeItem(STORE); } catch (e) {} }
+    become(email) { s.fan = email; keep(); }, startOver() { try { localStorage.removeItem(STORE); Object.keys(localStorage).filter(k => k.startsWith("hfa-how-")).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
   };
 })();
