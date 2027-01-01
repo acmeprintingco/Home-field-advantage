@@ -89,6 +89,10 @@ img.logo.clear{object-fit:contain;padding:8px}
 .stats div{flex:1 1 110px}
 .stats b{display:block;font-size:30px;line-height:1.1;font-stretch:114%;font-weight:800;letter-spacing:-.02em}
 .stats span{font-size:15px;color:var(--muted)}
+.worth{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;border-radius:14px;background:var(--chip);color:inherit;text-decoration:none}
+.worth b{display:block;font-size:30px;line-height:1.1}
+.worth span span{display:block;margin-top:4px;font-size:15px;color:var(--muted)}
+.worth>svg{flex:none;color:var(--muted)}
 .goal{height:14px;border-radius:7px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden}
 .goal i{display:block;height:100%;background:var(--acc)}
 .big{font-size:24px;line-height:1.15;overflow-wrap:anywhere}

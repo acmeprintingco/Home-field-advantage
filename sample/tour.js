@@ -1,5 +1,5 @@
 // The sample's own pages: pick a school, pick who to be, and buying a pass. Everything else is the real app's screens.
-let S, teams = [], totals = {}, players = [];
+let S, teams = [], totals = {}, players = [], deals = [];
 
 // A school's logo in a circle, or its initial in school colors until it has one. To add one, put the picture in /sample/ and its path in `logo` in data.js.
 const logo = s => s.logo ? `<img class="logo" src="${s.logo}" alt="">` : `<span class="logo" style="background:${s.colors.main};color:${s.colors.acc}" aria-hidden="true">${esc(s.mascot[0])}</span>`;
@@ -38,13 +38,21 @@ async function coaching(load) {
 const fanName = p => p.name.replace(/^(\S+)\s.*?(\S)\S*$/, "$1 $2.");
 const screen = o => show({ colors: S.colors, brand: full(S), ...o });
 async function loadAll() {
-  const [t, n, p] = await Promise.all([ask(db.from("teams").select("*").order("sort")), ask(db.rpc("team_totals")), ask(db.from("players").select("*").eq("active", true))]);
+  const [t, n, p, d] = await Promise.all([ask(db.from("teams").select("*").order("sort")), ask(db.rpc("team_totals")), ask(db.from("players").select("*").eq("active", true)), ask(db.from("deals").select("*,businesses!inner(*)").eq("businesses.status", "live").eq("status", "live"))]);
+  deals = d.filter(x => !(x.businesses.paused_until > dayIn(S.time_zone)));
   teams = t; totals = Object.fromEntries(n.map(x => [x.team_id, x])); players = p.sort((a, b) => a.jersey - b.jersey);
+}
+// What a pass bought today could save, with the deals open to everyone plus that team's own.
+const passSaves = team => savings(deals.filter(d => !d.team_ids || d.team_ids.includes(team)), monthsLeft(S.season_ends, S.time_zone));
+async function saves(load) {
+  await load(loadAll());
+  const s = passSaves(); if (!s.cents) return go("#");
+  screen({ title: `One pass can save you up to ${money(s.cents)}`, say: `That’s if you use every deal through ${longDay(S.season_ends)}. The pass is ${money(S.pass_price_cents)}.`, next: link("#", "Pick a team to back", "next"), body: `${savingsRows(s)}${savingsNote(s)}` });
 }
 async function pickTeam(load) {
   await load(loadAll());
   screen({ title: "Which team are you backing?", say: `One pass is ${money(S.pass_price_cents)}. You get local deals all season, and the money helps the team.`, step: 1,
-    body: rows(teams.map(t => row(t.name, `${totals[t.id].passes} of ${t.goal_passes} passes sold`, `#credit/${t.id}`))) });
+    body: worth(passSaves().cents, `in deals with one pass, through ${longDay(S.season_ends)}`, "#savings") + rows(teams.map(t => row(t.name, `${totals[t.id].passes} of ${t.goal_passes} passes sold`, `#credit/${t.id}`))) });
 }
 async function credit(load, id) {
   await load(loadAll());
@@ -56,7 +64,7 @@ async function details(load, id, player) {
   await load(loadAll());
   const t = teams.find(x => x.id === id), p = players.find(x => x.id === player); if (!t) return go("#");
   screen({ team: t.name, title: "Your details", say: "Your pass goes to this email. There’s no app to download.", step: 3,
-    body: `${facts([["Backing", t.name], ["Credit goes to", p ? `${fanName(p)} #${p.jersey}` : "The whole team"], ["Good through", longDay(S.season_ends)]])}
+    body: `${facts([["Backing", t.name], ["Credit goes to", p ? `${fanName(p)} #${p.jersey}` : "The whole team"], ["Good through", longDay(S.season_ends)], ...(passSaves(id).cents ? [["Could save you", `Up to ${money(passSaves(id).cents)}`]] : [])])}
       <form novalidate>${field("nm", "Your name", "Taylor Reed", `maxlength="80" autocomplete="off"`)}${field("em", "Your email", "taylor.reed@example.com", EMAIL)}<p class="small muted">No card is needed in the sample. Buying online isn’t in the real app yet, so for now schools give out passes.</p>${actions(`Buy pass for ${money(S.pass_price_cents)}`, "Back", `#credit/${id}`)}</form>` });
   onSubmit(async () => {
     const name = need("nm", "Enter your name."), email = needEmail("em"), pass = await ask(db.rpc("issue_pass", { p_school: S.id, p_team: id, p_player: p?.id || null, p_name: name, p_email: email }));
@@ -73,5 +81,5 @@ begin(async () => {
   menu([["Buy a pass", "#"], ["Use a pass", `${SAMPLE}/pass`]], [], "");
   // A team's address, like /tigers/football?player=22, goes straight to that team and player.
   const t = teams.find(x => x.slug === PART), n = new URLSearchParams(location.search).get("player"), p = t && players.find(x => x.team_id === t.id && x.jersey === n);
-  return { "": t ? load => p ? details(load, t.id, p.id) : credit(load, t.id) : pickTeam, credit, details, teams: pickTeam };
+  return { "": t ? load => p ? details(load, t.id, p.id) : credit(load, t.id) : pickTeam, savings: saves, credit, details, teams: pickTeam };
 }, "visitors");

@@ -1,5 +1,5 @@
 // A business: set up its deal in three questions, then see how it's doing.
-let B, S, teams = [], uses = {}, draft = { text: "", limit: "monthly", fine: "" };
+let B, S, teams = [], uses = {}, draft = { text: "", limit: "monthly", fine: "", cents: 0 };
 const screen = o => show({ colors: S?.colors, brand: B.name, ...o });
 const school = () => me.businesses.find(b => b.business_id === B.id).school;
 const paused = () => B.paused_until > isoDay();
@@ -25,8 +25,8 @@ async function home(load) {
 /* ---------- The first deal: three questions ---------- */
 function offer() {
   screen({ title: "What’s your deal?", say: "Say what a pass holder gets, the way you’d say it at the counter.", step: 1,
-    body: `<form novalidate>${field("dl", "Your deal", draft.text, `maxlength="200" autocomplete="off" placeholder="Free cookie with any coffee"`)}<button class="btn">Next</button></form><h2>Deals that work well</h2><ul class="plain-list">${DEAL_IDEAS.map(t => `<li>${t}</li>`).join("")}</ul>` });
-  onSubmit(async () => { draft.text = need("dl", "Say what they get."); go("#often"); });
+    body: `<form novalidate>${field("dl", "Your deal", draft.text, `maxlength="200" autocomplete="off" placeholder="Free cookie with any coffee"`)}${amountField(draft.cents)}<button class="btn">Next</button></form><h2>Deals that work well</h2><ul class="plain-list">${DEAL_IDEAS.map(t => `<li>${t}</li>`).join("")}</ul>` });
+  onSubmit(async () => { draft.text = need("dl", "Say what they get."); draft.cents = readAmount(); go("#often"); });
 }
 function often() {
   if (!draft.text) return go("#");
@@ -36,15 +36,15 @@ function often() {
 function rules() {
   if (!draft.text) return go("#");
   screen({ title: "Any rules?", say: "Leave this blank if there aren’t any.", step: 3,
-    body: `<form novalidate>${field("fine", "Rules", draft.fine, `maxlength="300" autocomplete="off" placeholder="One cookie per visit"`)}${facts([["Your deal", draft.text], ["How often", LIMITS[draft.limit]]])}${actions("Send to the school", "Back", "#often")}</form>` });
-  onSubmit(async () => { draft.fine = tidy($("fine").value); await saveDeal(B.id, null, draft.text, draft.limit, draft.fine, null); draft = { text: "", limit: "monthly", fine: "" }; go("#"); }, "Sending…");
+    body: `<form novalidate>${field("fine", "Rules", draft.fine, `maxlength="300" autocomplete="off" placeholder="One cookie per visit"`)}${facts([["Your deal", draft.text], ["Saves about", amount(draft.cents)], ["How often", LIMITS[draft.limit]]])}${actions("Send to the school", "Back", "#often")}</form>` });
+  onSubmit(async () => { draft.fine = tidy($("fine").value); await saveDeal(B.id, null, draft.text, draft.limit, draft.fine, null, draft.cents); draft = { text: "", limit: "monthly", fine: "", cents: 0 }; go("#"); }, "Sending…");
 }
 
 /* ---------- Later changes ---------- */
 async function deal(load, id) {
   await load(loadAll());
   const d = id && B.deals.find(x => x.id === id); if (id && !d || B.status === "closed") return go("#");
-  const c = d && changeOf(d), live = d?.status === "live", now = c && !c.remove ? { ...d, deal: c.deal, use_limit: c.use_limit, team_ids: c.team_ids } : d;
+  const c = d && changeOf(d), live = d?.status === "live", now = c && !c.remove ? { ...d, deal: c.deal, use_limit: c.use_limit, team_ids: c.team_ids, value_cents: c.value_cents ?? d.value_cents } : d;
   dealForm({
     business: B.id, deal: now || null, teams, title: d ? "Change this deal" : "Add a deal", colors: S?.colors, brand: B.name, back: "#", saveText: d ? "Save" : "Send to the school",
     say: c?.remove ? "You asked to take this deal off. Saving keeps it on instead." : c ? "This is the change waiting for the school’s OK." : live ? "The old deal stays on the pass until the school approves a change." : "The school approves it before pass holders see it.",

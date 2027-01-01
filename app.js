@@ -85,6 +85,20 @@ const rows = list => `<ul class="rows">${list.join("")}</ul>`;
 const facts = list => `<dl class="facts">${list.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
 const stats = list => `<div class="stats">${list.map(([n, l]) => `<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join("")}</div>`;
 
+/* ---------- What a pass could save ---------- */
+// Uses the amount on each deal, entered by the business or the school. One-time deals count once and the rest once a month until the pass ends.
+// "Every visit" deals count once a month too, so the total stays believable. Deals with no amount are left out.
+const dayIn = tz => new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const monthsLeft = (ends, tz) => { const [y, m] = dayIn(tz).split("-"), [ey, em] = ends.split("-"); return ends < dayIn(tz) ? 0 : (ey - y) * 12 + (em - m) + 1; };
+// used(deal) is true when a pass has already used that deal, this month or for good.
+function savings(deals, months, used = () => false) {
+  const priced = deals.filter(d => d.value_cents > 0), list = priced.map(d => { const times = Math.max(0, (d.use_limit === "once" ? Math.min(1, months) : months) - (used(d) ? 1 : 0)); return { d, times, cents: times * d.value_cents }; }).filter(x => x.times).sort((a, b) => b.cents - a.cents);
+  return { list, cents: Math.floor(list.reduce((a, x) => a + x.cents, 0) / 100) * 100, left: deals.length - priced.length };
+}
+const worth = (cents, text, href) => cents ? `<a class="worth" href="${esc(at(href))}"><span><b class="wide">Up to ${money(cents)}</b><span>${esc(text)}</span></span>${CHEVRON}</a>` : "";
+const savingsRows = s => rows(s.list.map(x => row(x.d.deal, `${x.d.businesses.name}, ${money(x.d.value_cents)}${x.d.use_limit === "once" ? " one time" : ` a month × ${x.times}`}`, null, money(x.cents))));
+const savingsNote = s => `<p class="small muted">These are estimates of a typical visit. Every deal counts at most once a month, even the ones good on every visit.${s.left ? ` ${count(s.left, "deal")} with no amount ${s.left === 1 ? "isn’t" : "aren’t"} counted.` : ""}</p>`;
+
 /* ---------- Forms ---------- */
 const field = (id, label, value = "", more = "", hint = "") => `<div class="field"><label for="${id}">${label}</label>${hint ? `<span class="hint" id="${id}-hint">${hint}</span>` : ""}<input id="${id}" value="${esc(value)}" aria-describedby="${id}-err${hint ? ` ${id}-hint` : ""}" ${more}><p class="err" id="${id}-err" role="alert"></p></div>`;
 const EMAIL = `type="email" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false"`;
