@@ -1,10 +1,10 @@
 // Stands in for sign-in and the database on the sample schools, so they run the app's own screens.
 // It answers the same questions as Supabase, from this browser's storage. Nothing is sent anywhere.
 const [SCHOOL, PART = ""] = location.pathname.split("/").filter(Boolean).map(x => x.toLowerCase());
-const SAMPLE = SAMPLES[SCHOOL] ? `/${SCHOOL}` : "/demo", STORE = `hfa-sample-3-${SCHOOL}`;
+const SAMPLE = SAMPLES[SCHOOL] ? `/${SCHOOL}` : "/demo", STORE = `hfa-sample-4-${SCHOOL}`;
 const HFA = (() => {
   if (!SAMPLES[SCHOOL]) return { signedIn: async () => true, access: async () => ({ email: "visitor" }), connect: async () => null };
-  try { for (const n of [1, 2]) localStorage.removeItem(`hfa-sample-${n}-${SCHOOL}`); } catch (e) {} // from before full rosters, and before businesses picked who to show
+  try { for (const n of [1, 2, 3]) localStorage.removeItem(`hfa-sample-${n}-${SCHOOL}`); } catch (e) {} // from before full rosters, before businesses picked who to show, and before deals had amounts
   let s; try { s = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
   // Starts over after three weeks, so the schedule never looks stale.
   if (!s?.tables || Date.now() - s.made > 21 * 864e5) s = { made: Date.now(), fan: "jordan.ellis@example.com", tables: sampleTables(SCHOOL) };
@@ -73,20 +73,20 @@ const HFA = (() => {
     update_business({ p_business, p_address, p_paused_until }) { Object.assign(find("businesses", p_business), { address: p_address, paused_until: p_paused_until }); },
     set_show_to({ p_business, p_show_to }) { find("businesses", p_business).show_to = p_show_to; },
     // A change that makes a live deal worse waits for the school.
-    save_deal({ p_business, p_deal, p_text, p_limit, p_fine, p_teams }) {
-      const v = { deal: p_text, use_limit: p_limit, fine_print: p_fine || "", team_ids: p_teams }, d = p_deal && find("deals", p_deal);
+    save_deal({ p_business, p_deal, p_text, p_limit, p_fine, p_teams, p_value_cents }) {
+      const d = p_deal && find("deals", p_deal), v = { deal: p_text, use_limit: p_limit, fine_print: p_fine || "", team_ids: p_teams, value_cents: p_value_cents ?? d?.value_cents ?? 0 };
       if (!d) { T.deals.push({ id: newId(), business_id: p_business, status: "pending", created_at: iso(), ...v }); return "pending"; }
       if (d.status === "pending") { Object.assign(d, v); return "pending"; }
       d.fine_print = v.fine_print; dropChange(d.id);
-      if (d.deal === p_text && RANK[p_limit] >= RANK[d.use_limit] && (!p_teams || d.team_ids && d.team_ids.every(t => p_teams.includes(t)))) { Object.assign(d, v); return "live"; }
-      T.deal_changes.push({ id: newId(), deal_id: d.id, remove: false, deal: p_text, use_limit: p_limit, team_ids: p_teams, requested_at: iso() }); return "change_pending";
+      if (d.deal === p_text && v.value_cents <= d.value_cents && RANK[p_limit] >= RANK[d.use_limit] && (!p_teams || d.team_ids && d.team_ids.every(t => p_teams.includes(t)))) { Object.assign(d, v); return "live"; }
+      T.deal_changes.push({ id: newId(), deal_id: d.id, remove: false, deal: p_text, use_limit: p_limit, team_ids: p_teams, value_cents: v.value_cents, requested_at: iso() }); return "change_pending";
     },
     request_deal_removal({ p_deal }) { const d = find("deals", p_deal); if (d.status === "pending") return void (d.status = "removed"); dropChange(p_deal); T.deal_changes.push({ id: newId(), deal_id: p_deal, remove: true, requested_at: iso() }); },
     review_deal({ p_deal, p_approve }) {
       const d = find("deals", p_deal), b = find("businesses", d.business_id);
       if (d.status === "pending") { d.status = p_approve ? "live" : "removed"; if (p_approve && b.status === "invited") b.status = "live"; return; }
       const c = dropChange(p_deal); if (!c || !p_approve) return;
-      if (c.remove) d.status = "removed"; else Object.assign(d, { deal: c.deal, use_limit: c.use_limit, team_ids: c.team_ids });
+      if (c.remove) d.status = "removed"; else Object.assign(d, { deal: c.deal, use_limit: c.use_limit, team_ids: c.team_ids, value_cents: c.value_cents ?? d.value_cents });
     }
   };
 

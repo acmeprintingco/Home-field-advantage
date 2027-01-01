@@ -20,12 +20,13 @@ async function loadAll() {
     ask(db.from("redemptions").select("*").eq("pass_id", P.id).order("redeemed_at", { ascending: false }))
   ]);
   P = { ...p, school: P.school }; S = s; used = r;
-  const today = S && new Intl.DateTimeFormat("en-CA", { timeZone: S.time_zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const today = S && dayIn(S.time_zone);
   P.over = P.status !== "active" ? "This pass was cancelled" : P.ends < (today || isoDay()) ? "This pass has ended" : "";
   deals = !S ? [] : (await ask(db.from("deals").select("*,businesses!inner(*)").eq("businesses.school_id", P.school_id).eq("businesses.status", "live").eq("status", "live")))
     .filter(d => (!d.team_ids || d.team_ids.includes(P.team_id)) && !(d.businesses.paused_until > today))
     .sort((a, b) => !!blocked(a) - !!blocked(b) || a.businesses.name.localeCompare(b.businesses.name));
 }
+const toSave = () => savings(deals, monthsLeft(P.ends, S.time_zone), d => !!blocked(d));
 const mine = () => P.holder_email === me.email;
 
 async function home(load) {
@@ -34,8 +35,13 @@ async function home(load) {
   if (!S) return screen({ title: "Your deals open soon", say: `${esc(P.school)} is still signing up businesses. Your pass is ready and waiting.`, body: facts([["Pass No.", P.pass_no], ["Good through", longDay(P.ends)]]) });
   const list = q => { const f = deals.filter(d => `${d.deal} ${d.businesses.name} ${d.businesses.category}`.toLowerCase().includes(q)); return f.length ? rows(f.map(d => row(d.deal, d.businesses.name, `#deal/${d.id}`, fresh(lastUse(d)) ? "Just used" : blocked(d)))) : `<p class="muted">${q ? "No deals match that." : "No deals yet. Check back soon."}</p>`; };
   screen({ title: "Pick a deal to use", say: `Pass No. ${P.pass_no}, backing ${esc(P.teams.name)}.`,
-    body: `${used.length ? "" : link("#how", "See how it works")}${deals.length > 8 ? `<div class="field"><label for="q">Find a deal</label><input id="q" type="search" autocomplete="off" placeholder="Pizza, coffee, shopping"></div>` : ""}<div id="list">${list("")}</div>` });
+    body: `${worth(toSave().cents, `in deals left to use by ${longDay(P.ends)}`, "#savings")}${used.length ? "" : link("#how", "See how it works")}${deals.length > 8 ? `<div class="field"><label for="q">Find a deal</label><input id="q" type="search" autocomplete="off" placeholder="Pizza, coffee, shopping"></div>` : ""}<div id="list">${list("")}</div>` });
   if ($("q")) $("q").oninput = () => $("list").innerHTML = list(tidy($("q").value).toLowerCase());
+}
+async function savingsLeft(load) {
+  await load(loadAll());
+  const s = S && !P.over && toSave(); if (!s?.cents) return go("#");
+  screen({ title: `Up to ${money(s.cents)} left to save`, say: `That’s if you use every deal through ${longDay(P.ends)}.`, body: `${savingsRows(s)}${savingsNote(s)}${link("#", "Back to deals")}` });
 }
 async function deal(load, id) {
   await load(loadAll());
@@ -150,6 +156,6 @@ async function schedule(load) {
 begin(async id => {
   const p = me.passes.find(x => id ? x.pass_id === id : x.active) || (!id && me.passes[0]); if (!p) return;
   P = { id: p.pass_id, school_id: p.school_id, school: p.school };
-  menu([["Deals", "#"], ["My pass", "#mine"], ["Team schedule", "#schedule"], ["How to use a deal", "#how"]], [["Share with someone at home", "#share"]], `Pass No. ${p.pass_no}, ${me.email}`);
-  return { "": home, deal, live, used: usedUp, how, mine: myPass, share, schedule };
+  menu([["Deals", "#"], ["My pass", "#mine"], ["What I can save", "#savings"], ["Team schedule", "#schedule"], ["How to use a deal", "#how"]], [["Share with someone at home", "#share"]], `Pass No. ${p.pass_no}, ${me.email}`);
+  return { "": home, savings: savingsLeft, deal, live, used: usedUp, how, mine: myPass, share, schedule };
 }, "pass holders");

@@ -22,9 +22,20 @@ const waiting = () => businesses.filter(b => b.status !== "closed").flatMap(b =>
 })).sort((x, y) => x.at < y.at ? -1 : 1);
 const businessNote = b => b.status === "closed" ? "Closed" : b.paused_until > isoDay() ? `Paused until ${shortDay(b.paused_until)}` : b.status === "invited" ? (b.deals.some(d => d.status === "pending") ? "Deal needs your OK" : "Hasn’t added a deal yet") : count(b.deals.filter(d => d.status === "live").length, "live deal");
 
+// Live deals a new pass could use today. No team means only the deals open to everyone.
+const onPass = team => businesses.filter(b => b.status === "live" && !(b.paused_until > dayIn(S.time_zone))).flatMap(b => b.deals.filter(d => d.status === "live" && (!d.team_ids || d.team_ids.includes(team))).map(d => ({ ...d, businesses: b })));
+const worthNow = team => savings(onPass(team), monthsLeft(S.season_ends, S.time_zone));
+async function passWorth(load) {
+  await load(loadAll());
+  const s = worthNow(), extra = teams.map(t => [t, worthNow(t.id).cents]).filter(([, c]) => c > s.cents);
+  const blank = businesses.filter(b => b.status === "live").flatMap(b => b.deals.filter(d => d.status === "live" && !d.value_cents).map(d => row(d.deal, b.name, `#deal/${b.id}/${d.id}`)));
+  screen({ title: s.cents ? `A pass can save up to ${money(s.cents)}` : "What a pass can save", say: s.cents ? `That’s for a ${money(S.pass_price_cents)} pass given out today and used for every deal through ${longDay(S.season_ends)}.` : "Add about how much each deal saves, and the total shows up here.",
+    body: `${s.list.length ? savingsRows(s) : ""}${extra.length ? `<h2>With team-only deals</h2>${rows(extra.map(([t, c]) => row(`${t.name} fans`, "", null, `Up to ${money(c)}`)))}` : ""}${blank.length ? `<h2>Needs an amount</h2>${rows(blank)}` : ""}${s.list.length ? savingsNote(s) : ""}${link("#", "Back")}` });
+}
+
 async function home(load) {
   await load(loadAll());
-  const w = waiting(), quick = [row("Give someone a pass", "Once they’ve paid", "#give"), row("Pass holders", "Find a pass or fix a mistake", "#passes"), row("Businesses", count(businesses.filter(b => b.status !== "closed").length, "business", "businesses"), "#businesses"), row("Teams and coaches", count(teams.length, "team"), "#teams")];
+  const w = waiting(), quick = [row("Give someone a pass", "Once they’ve paid", "#give"), row("Pass holders", "Find a pass or fix a mistake", "#passes"), row("Businesses", count(businesses.filter(b => b.status !== "closed").length, "business", "businesses"), "#businesses"), row("Teams and coaches", count(teams.length, "team"), "#teams"), row("What a pass can save", worthNow().cents ? `Up to ${money(worthNow().cents)} in deals` : "Add amounts to your deals to see it", "#savings")];
   if (!teams.length) return screen({ title: "Add your first team", say: "Every pass helps a team, so start there.", next: link("#addteam", "Add a team", "next"),
     body: `<h2>What comes next</h2><p class="muted">After that you’ll add local businesses, approve their deals and open the school to fans. This page always shows the next step.</p>` });
   if (w.length) return approve(w, quick);
@@ -42,7 +53,7 @@ function approve(w, quick) {
   screen({
     title: w.length > 1 ? `${w.length} deals need your OK` : "One deal needs your OK", say: c ? "Fans see the old deal until you approve this." : "Fans won’t see this until you approve it.",
     body: `<div><p class="big wide">${esc(c && !c.remove ? c.deal : d.deal)}</p></div><p class="muted">${esc(what)}</p>
-      ${c?.remove ? "" : facts([...(c && c.deal !== d.deal ? [["The deal now", d.deal]] : []), ["How often", was(LIMITS[(c || d).use_limit], c && LIMITS[d.use_limit])], ["Who can use it", was(teamNames((c || d).team_ids, teams), c && teamNames(d.team_ids, teams))], ...(d.fine_print ? [["Rules", d.fine_print]] : [])])}
+      ${c?.remove ? "" : facts([...(c && c.deal !== d.deal ? [["The deal now", d.deal]] : []), ["How often", was(LIMITS[(c || d).use_limit], c && LIMITS[d.use_limit])], ["Saves about", was(amount((c || d).value_cents ?? d.value_cents), c && amount(d.value_cents))], ["Who can use it", was(teamNames((c || d).team_ids, teams), c && teamNames(d.team_ids, teams))], ...(d.fine_print ? [["Rules", d.fine_print]] : [])])}
       ${formErr}<div class="actions"><button class="btn" id="yes">${c?.remove ? "Take it off" : "Approve"}</button><button class="btn plain" id="no">${c ? "Keep the old deal" : "Turn it down"}</button></div>
       ${rows(quick)}`
   });
@@ -295,6 +306,6 @@ begin(async id => {
   id = id || me.schools[0]?.school_id;
   if (!id || !(me.owner || me.schools.some(s => s.school_id === id))) return;
   S = { id }; await loadAll();
-  menu([["Home", "#"], ["Give someone a pass", "#give"], ["Pass holders", "#passes"], ["Businesses", "#businesses"], ["Teams and coaches", "#teams"]], [["Staff", "#staff"], ["School colors", "#look"], ["Open or close to fans", "#open"], ...(me.owner ? [["All schools", "/owner"]] : [])], `${me.owner ? "Owner" : "School admin"}, ${me.email}`);
-  return { "": home, open: openToFans, give, passes, pass, fix, businesses: businessList, addbusiness: addBusiness, business, contact, deal, teams: teamList, addteam: addTeam, team, coach, staff, addstaff: addStaff, look };
+  menu([["Home", "#"], ["Give someone a pass", "#give"], ["Pass holders", "#passes"], ["Businesses", "#businesses"], ["Teams and coaches", "#teams"], ["What a pass can save", "#savings"]], [["Staff", "#staff"], ["School colors", "#look"], ["Open or close to fans", "#open"], ...(me.owner ? [["All schools", "/owner"]] : [])], `${me.owner ? "Owner" : "School admin"}, ${me.email}`);
+  return { "": home, savings: passWorth, open: openToFans, give, passes, pass, fix, businesses: businessList, addbusiness: addBusiness, business, contact, deal, teams: teamList, addteam: addTeam, team, coach, staff, addstaff: addStaff, look };
 }, "school admins");
